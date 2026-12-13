@@ -162,9 +162,6 @@
   .nav-item:hover { background: rgba(0,0,0,0.04); }
   .icon-tooltip.side::after { top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
   .mui-table.compact-head th { position: static; padding: 8px 16px; }
-  @keyframes slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
-  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-  .footer-activity:hover .footer-activity-text, .footer-activity:focus-visible .footer-activity-text { text-decoration: underline; }
   .variant-name .name-edit { visibility: hidden; }
   .variant-name:hover .name-edit { visibility: visible; }
 
@@ -254,7 +251,6 @@
     opacity: 0; pointer-events: none; transition: opacity 120ms; z-index: 30;
   }
   .hero-tip.below::after { bottom: auto; top: calc(100% + 8px); }
-  .hero-tip.one-line::after { white-space: nowrap; max-width: none; }
   .hero-tip:hover::after { opacity: 1; }
   .hero-inline-toggle.is-disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -278,6 +274,23 @@
   /* the shoppable card and category image cards are too narrow for side-by-side
      text columns, so content elements stack above text display */
   .hero-shop-body .hero-text-grid, .ci-card .hero-text-grid { grid-template-columns: 1fr; }
+  .ci-card .hero-slide-head { flex-wrap: wrap; }
+  .ci-card { --field-label-width: 210px; }
+  .ci-head-fields { display: flex; align-items: center; gap: var(--mui-spacing-1-half); margin-left: auto; }
+  .ci-head-field { display: inline-flex; align-items: center; gap: var(--mui-spacing-1); font-size: 13px; color: var(--mui-palette-text-secondary); cursor: default; }
+  .ci-head-field .hero-input { width: 72px; min-width: 0; flex: none; }
+  .ci-show-badge { background: #e3f2fd; color: #1565c0; }
+  .ci-icon-label { display: inline-flex; align-items: center; gap: 6px; }
+  .ci-device-place { display: flex; align-items: center; gap: var(--mui-spacing-2); flex-wrap: wrap; min-height: var(--field-h); }
+  .ci-device-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; flex: 1; min-width: 0; max-width: 560px; }
+  .ci-device-panel { background: #f5f5f5; padding: 10px; border-radius: 6px; }
+  .ci-device-title { font-size: 14px; color: var(--mui-palette-primary-main); padding-bottom: 8px; border-bottom: 1px solid var(--mui-palette-border); }
+  .ci-device-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .ci-device-body .ci-pad-field { flex-direction: column; align-items: stretch; gap: 4px; font-size: 12px; white-space: nowrap; }
+  .ci-hint { font-size: 12px; color: var(--mui-palette-text-secondary); }
+  .ci-pad-field { display: inline-flex; align-items: center; gap: var(--mui-spacing-1); font-size: 13px; color: var(--mui-palette-text-secondary); }
+  .ci-new-pill { height: 20px; padding: 0 8px; border-radius: 100px; background: #e8f5e9; color: #2e7d32; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; }
+  .ci-rich { flex: 1; min-width: 0; border: 1px solid var(--mui-palette-border); border-radius: var(--radius-md); overflow: hidden; }
   .hero-slot { display: flex; flex-direction: column; gap: var(--mui-spacing-1); }
   .hero-slot-label { font-size: 13px; font-weight: 600; color: var(--mui-palette-text-secondary); }
   .hero-frame { position: relative; border: 1px solid var(--mui-palette-border); border-radius: var(--radius-md); background: repeating-linear-gradient(135deg, #eceff1 0 14px, #e6eaed 14px 28px); overflow: hidden; }
@@ -461,6 +474,2382 @@
     .hs-body { grid-template-columns: 1fr; overflow-y: auto; }
     .hs-side { overflow: visible; }
   }
+
+  /* ── banner editor (site-experience-manager develop: shared/editors/billboardEditor and the site settings fields it uses) ── */
+.bb-editor {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+.bb-editor .MuiTypography-root,
+.bb-editor .MuiButtonBase-root,
+.bb-editor .MuiInputBase-root,
+.bb-editor .MuiInputBase-input {
+    font-family: inherit;
+}
+
+.bb-stage {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 320px;
+    flex-direction: column;
+    background: #2a2d34;
+}
+
+.bb-stage__bar {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-1);
+    padding: var(--mui-spacing-1-half) var(--mui-spacing-2);
+}
+
+.bb-stage__devices {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 2px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.28);
+}
+
+.bb-stage__devices button {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mui-spacing-xs);
+    min-width: 68px;
+    padding: var(--mui-spacing-1) var(--mui-spacing-1-half);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #9aa0ab;
+    font: inherit;
+    font-size: 0.6875rem;
+    cursor: pointer;
+}
+
+.bb-stage__devices button[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+.bb-stage__deviceWidth {
+    font-size: 0.5625rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+}
+
+.bb-stage__devices button[aria-pressed="true"] .bb-stage__deviceWidth { opacity: 0.85; }
+
+.bb-stage__deviceGlyph {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+}
+
+.bb-stage__devices button[aria-pressed="true"] .bb-stage__deviceWidth {
+    font-size: 0.5625rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+}
+
+.bb-stage__devices button[aria-pressed="true"] .bb-stage__deviceWidth { opacity: 0.85; }
+
+.bb-stage__deviceGlyph { stroke-width: 1.4; }
+
+.bb-stage__note {
+    position: absolute;
+    left: 50%;
+    max-width: 70%;
+    margin: 0;
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+.bb-stage__devices button:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: 1px;
+}
+
+.bb-stage__view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--mui-spacing-3);
+    overflow: hidden;
+}
+
+.bb-stage__view .billboard-view {
+    display: flex;
+    flex-direction: column;
+}
+
+.bb-stage__view .billboard-view__screen { height: min(560px, 58vh); }
+
+.bb-stage__view .billboard-view--mobile { width: 330px; }
+
+.bb-stage__view .billboard-view--desktop {
+    width: 100%;
+    max-width: 940px;
+}
+
+.bb-stage__hint {
+    flex-shrink: 0;
+    margin: 0;
+    padding: var(--mui-spacing-1-half) var(--mui-spacing-2) var(--mui-spacing-2);
+    text-align: center;
+    font-size: 0.6875rem;
+    color: #8b909b;
+}
+
+.bb-stage__flag {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mui-palette-warning-main);
+    vertical-align: middle;
+}
+.bb-inspector {
+    container-type: inline-size;
+    flex: 0 1 560px;
+    min-width: 372px;
+    overflow-y: auto;
+    padding: var(--mui-spacing-2);
+    background: var(--mui-palette-background-light);
+    border-left: 1px solid var(--mui-palette-border);
+}
+
+.bb-inspector .select-setting-field__control {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 60%;
+}
+
+.bb-inspector .text-setting-field:not(.text-setting-field--multiline):not(.text-setting-field--dense) .text-setting-field__control {
+    flex: 0 0 60%;
+    width: auto;
+    min-width: 0;
+}
+
+.bb-inspector .setting-group { margin-bottom: var(--mui-spacing-2); }
+
+.bb-inspector .setting-group__card { border-radius: 10px; }
+
+.bb-inspector .setting-group__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-2);
+    padding: var(--mui-spacing-2);
+}
+
+.bb-inspector .setting-group__body > * { padding: 0; }
+
+.bb-inspector .setting-group__header + .setting-group__body { padding-left: var(--mui-spacing-3); }
+
+.bb-inspector .setting-group__body > button { align-self: flex-start; }
+
+.bb-inspector .text-setting-field__label,
+.bb-inspector .toggle-setting-field__label,
+.bb-inspector .color-setting-field__label,
+.bb-inspector .bb-choice__label {
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.bb-inspector .setting-group__body > * + *::before { border-top: 0; }
+
+.bb-inspector__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--mui-spacing-1);
+    margin-bottom: var(--mui-spacing-1-half);
+}
+
+.bb-inspector__rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: var(--mui-spacing-xs) var(--mui-spacing-1);
+    margin-inline-start: calc(var(--mui-spacing-1) * -1);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: inherit;
+}
+
+.bb-inspector__rename::placeholder {
+    color: inherit;
+    opacity: 1;
+}
+
+.bb-inspector__rename:hover:not(:disabled) { border-color: var(--mui-palette-border); }
+
+.bb-inspector__rename:focus {
+    border-color: var(--mui-palette-primary-main);
+    background: var(--mui-palette-background);
+    outline: none;
+}
+
+.bb-inspector__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.bb-inspector__delete {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 3px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    font-size: 1.125rem;
+    cursor: pointer;
+}
+
+
+.bb-inspector__delete:hover:not(:disabled) { color: var(--mui-palette-error-main); background: var(--mui-palette-error-background); }
+.bb-inspector__delete:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.bb-inspector .image-slot {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    gap: var(--mui-spacing-2);
+}
+
+.bb-inspector .image-slot-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-primary);
+}
+
+.bb-inspector .image-slot-preview {
+    flex: 0 0 auto;
+    width: 180px;
+    height: 101px;
+}
+
+.bb-inspector .image-slot:has(.image-field, .MuiFormControl-root) {
+    flex-wrap: wrap;
+}
+
+.bb-inspector .image-slot .image-field,
+.bb-inspector .image-slot .MuiFormControl-root {
+    flex: 1 1 100%;
+}
+
+
+.bb-inspector .text-setting-field__control { font-size: 0.75rem; }
+.bb-layer__slots {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-1-half);
+}
+
+.bb-layer__hint {
+    margin: 0;
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-layer__empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-1);
+    align-items: flex-start;
+}
+
+.bb-layer__empty-note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 152px;
+    align-items: center;
+    gap: var(--mui-spacing-1);
+    width: 100%;
+}
+
+.bb-line--button {
+    grid-template-columns: minmax(0, 1fr) 148px 108px 28px;
+}
+
+.bb-line--head > span,
+.setting-list__header .bb-line > span { padding-inline-start: 11px; }
+
+.bb-line--head {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mui-palette-text-secondary);
+}
+
+.setting-list__header .bb-line {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-line .text-setting-field,
+.bb-line .MuiTextField-root {
+    display: flex;
+    width: 100%;
+}
+
+.bb-line .text-setting-field__control,
+.bb-line .bb-choice__select {
+    box-sizing: border-box;
+    height: 30px;
+    font-size: 0.75rem;
+}
+
+.bb-line .text-setting-field__control { padding-inline: 10px; }
+
+.bb-line .bb-choice__labels { display: none; }
+
+.bb-line .bb-choice__select {
+    flex: 1 1 auto;
+    max-width: 100%;
+}
+
+.bb-button {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-1);
+    min-width: 0;
+}
+
+.bb-button > button { align-self: flex-start; }
+
+.bb-place {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-3);
+    min-width: 0;
+}
+
+.setting-group__body > .bb-follow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-2);
+}
+
+.bb-place__grid {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+
+.bb-place__pad {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-2);
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.bb-place__pad-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-place__pad .bb-choice__select { max-width: 100%; }
+
+.bb-layer__add,
+.bb-layer__remove,
+.bb-layer__enable,
+.bb-layer__disclose {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.bb-layer__add,
+.bb-layer__enable {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mui-spacing-xxs);
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 999px;
+    background: var(--mui-palette-background);
+    padding: var(--mui-spacing-xxs) var(--mui-spacing-1-half);
+    color: var(--mui-palette-primary-main);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.bb-layer__add:hover:not(:disabled),
+.bb-layer__enable:hover:not(:disabled) { background: rgba(10, 132, 255, 0.12); }
+
+.bb-layer__remove {
+    padding: var(--mui-spacing-xs) var(--mui-spacing-1);
+    color: var(--mui-palette-error-main);
+    font-size: 0.75rem;
+}
+
+.bb-layer__remove:hover:not(:disabled) { background: var(--mui-palette-error-background); }
+
+.bb-layer__disclose {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-xs);
+    padding: 0 var(--mui-spacing-1-half) var(--mui-spacing-xs);
+    color: var(--mui-palette-text-secondary);
+    font-size: 0.6875rem;
+}
+
+.bb-layer__disclose:hover { color: var(--mui-palette-text-primary); }
+
+.bb-layer__caret {
+    display: inline-block;
+    font-size: 0.5rem;
+    transition: transform 0.15s ease;
+}
+
+.bb-layer__caret--open { transform: rotate(90deg); }
+
+.bb-layer__add:disabled,
+.bb-layer__remove:disabled,
+.bb-layer__enable:disabled { opacity: 0.35; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+    .bb-layer__caret { transition: none; }
+}
+
+.bb-layer__apply {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mui-spacing-xxs);
+}
+
+.bb-place__label {
+    margin-bottom: var(--mui-spacing-1);
+    font-size: 0.8125rem;
+}
+
+.bb-layer__add svg { font-size: 1.05rem; }
+
+
+.bb-color-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--mui-spacing-xxs);
+}
+
+.bb-color-row > :first-child { align-self: stretch; }
+
+.bb-apply-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mui-palette-text-secondary);
+    font: inherit;
+    font-size: 0.6875rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.bb-apply-link:hover:not(:disabled) { color: var(--mui-palette-primary-main); }
+.bb-apply-link:disabled { opacity: 0.4; cursor: not-allowed; }
+.bb-apply-link svg { font-size: 0.875rem; }
+
+.bb-inspector .color-pair__name {
+    font-family: inherit;
+}
+
+.bb-line--devices {
+    grid-template-columns: minmax(0, 1fr) 112px 112px;
+}
+
+.bb-lines__handle {
+    flex-shrink: 0;
+    width: 24px;
+    padding: 0;
+    cursor: grab;
+    touch-action: none;
+}
+
+.bb-lines__handle:disabled { cursor: default; }
+
+.bb-lines__handle:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: 1px;
+}
+
+.bb-lines__row { background: var(--mui-palette-background-paper); }
+
+.bb-lines__row--dragging {
+    position: relative;
+    z-index: 1;
+    cursor: grabbing;
+}
+
+.bb-lines__controls-spacer { width: 28px; }
+
+.bb-lines__toggle {
+    margin-top: var(--mui-spacing-1);
+    padding-top: var(--mui-spacing-1);
+    border-top: 1px solid var(--mui-palette-divider);
+}
+
+.bb-colors__label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-colors__button {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-1);
+    margin-top: var(--mui-spacing-1);
+    padding-top: var(--mui-spacing-1);
+    border-top: 1px solid var(--mui-palette-divider);
+}
+.bb-rail {
+    flex: 0 1 268px;
+    min-width: 188px;
+    overflow-y: auto;
+    padding: var(--mui-spacing-2) var(--mui-spacing-1);
+    background: var(--mui-palette-secondary-background);
+    border-right: 1px solid var(--mui-palette-border);
+}
+
+.bb-rail__section + .bb-rail__section {
+    margin-top: var(--mui-spacing-3);
+    padding-top: var(--mui-spacing-2);
+    border-top: 1px solid var(--mui-palette-border);
+}
+
+.bb-rail__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--mui-spacing-1) var(--mui-spacing-1-half);
+}
+
+.bb-rail__legend {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+}
+
+.bb-rail__add {
+    padding: var(--mui-spacing-xxs) var(--mui-spacing-xs);
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--mui-palette-primary-main);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.bb-rail__add:hover:not(:disabled) { background: rgba(10, 132, 255, 0.12); }
+.bb-rail__add:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.bb-rail__item {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-1-half);
+    width: 100%;
+    min-height: 40px;
+    margin: var(--mui-spacing-xs) 0;
+    padding: var(--mui-spacing-1) var(--mui-spacing-1);
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.bb-rail__item:hover { background: rgba(0, 0, 0, 0.04); }
+
+.bb-rail__item[aria-current="true"],
+.bb-rail__item[aria-current="true"]:hover { background: rgba(10, 132, 255, 0.12); }
+
+.bb-rail__item[aria-current="true"] .bb-rail__label {
+    color: var(--mui-palette-primary-main);
+    font-weight: 500;
+}
+
+.bb-rail__item:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: -2px;
+}
+
+.bb-rail__slide {
+    min-height: 66px;
+    padding: var(--mui-spacing-xs) var(--mui-spacing-1);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.bb-rail__slide.is-dragging {
+    opacity: 0.4;
+    cursor: grabbing;
+}
+
+.bb-rail__glyph {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 0.75rem;
+}
+
+.bb-rail__glyph--header { background: #5e6ad2; }
+.bb-rail__glyph--display { background: #e08a3c; }
+
+.bb-rail__thumb {
+    position: relative;
+    flex-shrink: 0;
+    width: 84px;
+    height: 54px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    background-color: var(--mui-palette-background);
+    background-size: cover;
+    background-position: center;
+}
+
+.bb-rail__index {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: 0.5rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+.bb-rail__copy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 5px;
+}
+
+.bb-rail__copyText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: 6.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.bb-rail__label {
+    min-width: 0;
+    font-size: 0.8125rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+
+.bb-rail__grab {
+    flex-shrink: 0;
+    width: 10px;
+    height: 16px;
+    margin-left: auto;
+    fill: var(--mui-palette-text-secondary);
+    opacity: 0.5;
+}
+
+.bb-rail__slide:hover .bb-rail__grab,
+.bb-rail__slide[aria-current="true"] .bb-rail__grab { opacity: 1; }
+
+
+.bb-rail__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.bb-rail__summary {
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-rail__edit {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-size: 0.875rem;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-rail__summary--clip {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.bb-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mui-spacing-xs) var(--mui-spacing-2);
+    min-width: 0;
+}
+
+.bb-choice__labels {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.bb-choice__label {
+    display: block;
+    font-size: 0.8125rem;
+}
+
+.bb-choice__hint {
+    display: block;
+    margin-top: 1px;
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-choice__segments {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--mui-palette-secondary-background);
+}
+
+.bb-choice__segment {
+    padding: 3px 7px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    font: inherit;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.bb-choice__segment[aria-pressed="true"] {
+    background: var(--mui-palette-background);
+    color: var(--mui-palette-text-primary);
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.bb-choice__segment:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.bb-choice__select {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 60%;
+    padding: 6px var(--mui-spacing-3) 6px 10px;
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 7px;
+    background-color: var(--mui-palette-background);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238e8e93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.bb-choice__select:focus {
+    border-color: var(--mui-palette-primary-main);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+    outline: none;
+}
+
+.bb-choice__select:disabled {
+    background: var(--mui-palette-secondary-background);
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+.bb-step {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--mui-palette-secondary-background);
+}
+
+.bb-step__button {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: var(--mui-palette-background);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    color: var(--mui-palette-text-primary);
+    padding: 0;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.bb-step__button:hover:not(:disabled) { background: var(--mui-palette-background-light); }
+
+.bb-step__button:disabled {
+    background: none;
+    box-shadow: none;
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.bb-step__value {
+    min-width: 42px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--mui-palette-text-primary);
+}
+.bb-devices {
+    display: grid;
+    grid-template-columns: minmax(140px, 1.3fr) minmax(96px, 1fr) minmax(96px, 1fr);
+    align-items: center;
+    column-gap: var(--mui-spacing-2);
+    row-gap: var(--mui-spacing-2);
+}
+.bb-devices--single {
+    grid-template-columns: minmax(140px, 1.3fr) minmax(96px, 1fr);
+}
+
+.bb-devices__row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    column-gap: var(--mui-spacing-2);
+}
+
+.bb-devices__head {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--mui-palette-text-secondary);
+}
+
+.bb-devices__label {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.2;
+    padding-right: var(--mui-spacing-1);
+}
+
+.bb-devices__label {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-xs);
+}
+
+.bb-devices__cell {
+    min-width: 0;
+}
+
+.bb-devices__cell .bb-choice__labels,
+.bb-devices__cell .toggle-setting-field__labels,
+.bb-devices__cell .text-setting-field__labels { display: none; }
+
+.bb-devices__cell .bb-choice { gap: 0; }
+
+.bb-devices__cell .bb-choice__segments {
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.bb-devices__cell .bb-choice__segment {
+    padding: 3px 5px;
+    font-size: 0.6875rem;
+}
+
+.bb-devices__cell .bb-choice__select { max-width: 100%; }
+
+.bb-devices__tag { display: none; }
+
+@container (max-width: 30rem) {
+    .bb-devices { grid-template-columns: minmax(0, 1fr); }
+
+    .bb-devices__row {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--mui-spacing-xs);
+        padding-bottom: var(--mui-spacing-1);
+    }
+
+    .bb-devices__head,
+    .bb-devices__corner { display: none; }
+
+    .bb-devices--titled .bb-devices__corner { display: block; }
+
+    .bb-devices__cell {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--mui-spacing-1);
+    }
+
+    .bb-devices__tag {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--mui-palette-text-secondary);
+    }
+}
+
+
+.bb-devices--titled .bb-devices__label { padding-left: var(--mui-spacing-1); }
+.bb-device-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    vertical-align: middle;
+}
+
+.bb-device-label__glyph {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+}
+.bb-kind {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--mui-spacing-1);
+    padding: var(--mui-spacing-1) var(--mui-spacing-1-half);
+}
+
+.bb-kind__option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: var(--mui-spacing-xs);
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 9px;
+    background: var(--mui-palette-background);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+.bb-kind__option[aria-pressed="true"] {
+    border-color: var(--mui-palette-primary-main);
+    box-shadow: inset 0 0 0 1px var(--mui-palette-primary-main);
+}
+
+.bb-kind__option:hover:not(:disabled):not([aria-pressed="true"]) {
+    background: var(--mui-palette-background-light);
+}
+
+.bb-kind__option:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.bb-kind__figure {
+    width: 100%;
+    height: auto;
+    max-height: 20px;
+    margin-bottom: 2px;
+    fill: var(--mui-palette-text-secondary);
+}
+
+.bb-kind__option[aria-pressed="true"] .bb-kind__figure { fill: var(--mui-palette-primary-main); }
+
+.bb-kind__option b {
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.bb-kind__option i {
+    font-style: normal;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    color: var(--mui-palette-text-secondary);
+}
+.bb-tabs {
+    display: flex;
+    gap: var(--mui-spacing-xs);
+    margin: 0 0 var(--mui-spacing-2);
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--mui-palette-secondary-background);
+}
+
+.bb-tabs__tab {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: var(--mui-spacing-1) var(--mui-spacing-1-half);
+    border: none;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-secondary);
+    cursor: pointer;
+}
+
+.bb-tabs__tab[aria-selected="true"] {
+    background: var(--mui-palette-background);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+}
+
+.bb-tabs__glyph {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.7;
+}
+
+.bb-tabs__tab[aria-selected="true"] .bb-tabs__glyph {
+    stroke-width: 1.6;
+    opacity: 1;
+    color: var(--mui-palette-primary-main);
+}
+
+.bb-tabs__count {
+    padding: 0 5px;
+    border-radius: 6px;
+    background: var(--mui-palette-background);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.bb-tabs__tab[aria-selected="true"] .bb-tabs__count {
+    background: var(--mui-palette-secondary-background);
+}
+.bb-pos__grid {
+    display: grid;
+    grid-template-columns: 20px repeat(3, 36px) 20px;
+    grid-template-rows: 20px repeat(3, 36px) 20px;
+    gap: 3px;
+    width: max-content;
+}
+
+.bb-pos__side { display: flex; }
+
+.bb-pos__image {
+    grid-row: 2 / 5;
+    grid-column: 2 / 5;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    padding: 3px;
+    border-radius: 5px;
+    background-color: var(--mui-palette-secondary-background);
+    background-size: cover;
+    background-position: center;
+}
+
+.bb-pos__cell {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 4px;
+    background: var(--mui-palette-background-light);
+    color: var(--mui-palette-text-secondary);
+    font-size: 0.625rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.bb-pos__cell:hover:not(:disabled) { background: #e8eef7; }
+
+.bb-pos__cell:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.bb-pos__cell[aria-pressed="true"] {
+    background: var(--mui-palette-primary-main);
+    border-color: var(--mui-palette-primary-main);
+    color: #fff;
+}
+
+.bb-pos__image .bb-pos__cell {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+.bb-pos__image .bb-pos__cell:hover:not(:disabled) { background: rgba(255, 255, 255, 0.42); }
+
+.bb-pos__image .bb-pos__cell[aria-pressed="true"] {
+    background: var(--mui-palette-primary-main);
+    border-color: #fff;
+}
+
+.bb-pos--overlay-only .bb-pos__image {
+    grid-row: auto;
+    grid-column: auto;
+    width: 114px;
+    height: 114px;
+}
+.bb-theme-link {
+    margin-inline-start: var(--mui-spacing-1);
+    color: var(--mui-palette-text-secondary);
+    opacity: 0.7;
+    font-size: 0.625rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.bb-theme-link::after {
+    content: " ↗";
+    font-size: 0.625rem;
+}
+
+.bb-theme-link:hover {
+    opacity: 1;
+    color: var(--mui-palette-primary-main);
+    text-decoration: underline;
+}
+.billboard-summary {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+.billboard-summary__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mui-spacing-1);
+}
+
+.billboard-summary__title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.billboard-summary__none {
+    margin: var(--mui-spacing-2) 0 0;
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-secondary);
+}
+
+.billboard-summary__views {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--mui-spacing-2);
+    margin-top: var(--mui-spacing-2);
+}
+
+.billboard-summary__views--split {
+    grid-template-columns: 1fr 3fr;
+}
+
+@media (max-width: 900px) {
+    .billboard-summary__views--split { grid-template-columns: 1fr; }
+}
+
+.billboard-summary__edit {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: var(--mui-spacing-1) var(--mui-spacing-2-half);
+    border: 1px solid var(--mui-palette-primary-main);
+    border-radius: 10px;
+    background: var(--mui-palette-primary-main);
+    color: #fff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.billboard-summary__edit:hover { background: #0a75e0; }
+
+.billboard-summary__edit:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: 2px;
+}
+
+.billboard-summary .billboard-view__screen {
+    height: min(450px, 48vh);
+}
+
+.billboard-summary .billboard-view--mobile { max-width: 260px; }
+.bb-gaps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-xs);
+    margin-bottom: var(--mui-spacing-1-half);
+}
+
+.bb-gap {
+    display: flex;
+    gap: var(--mui-spacing-1);
+    padding: var(--mui-spacing-1) var(--mui-spacing-1-half);
+    border-radius: 9px;
+    background: var(--mui-palette-warning-background);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--mui-palette-info-warning);
+}
+
+.bb-gap::before {
+    content: "!";
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--mui-palette-warning-main);
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 700;
+}
+.bb-display-type {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--mui-spacing-1);
+}
+
+.bb-display-type__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mui-spacing-xxs);
+    padding: var(--mui-spacing-1-half);
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 10px;
+    background: var(--mui-palette-background);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.bb-display-type__card[aria-pressed="true"] {
+    border-color: var(--mui-palette-primary-main);
+    box-shadow: inset 0 0 0 1px var(--mui-palette-primary-main);
+}
+
+.bb-display-type__card:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.bb-display-type__figure {
+    width: 100%;
+    height: auto;
+    margin-bottom: var(--mui-spacing-xs);
+    fill: var(--mui-palette-text-secondary);
+    overflow: visible;
+}
+
+.bb-display-type__card[aria-pressed="true"] .bb-display-type__figure {
+    fill: var(--mui-palette-primary-main);
+}
+
+.bb-display-type__title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.bb-display-type__note {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    color: var(--mui-palette-text-secondary);
+}
+.setting-group {
+    margin-bottom: var(--mui-spacing-3);
+}
+
+.setting-group .setting-group__note > * {
+    border-radius: 16px 16px 0 0;
+}
+
+.setting-group__note + .setting-group__card {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.setting-group__card {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.setting-group__header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mui-spacing-2);
+    padding: var(--mui-spacing-2) var(--mui-spacing-2) 0;
+}
+
+.setting-group__title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mui-spacing-xs);
+    margin-right: auto;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--mui-palette-text-primary);
+}
+
+.setting-group__body > * {
+    position: relative;
+    padding: var(--mui-spacing-2);
+    margin: 0;
+}
+
+.setting-group__body > * + *::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--mui-spacing-2);
+    right: var(--mui-spacing-2);
+    border-top: 1px solid var(--mui-palette-border);
+}
+
+.setting-group__header + .setting-group__body > * {
+    padding-left: var(--mui-spacing-3);
+}
+
+.setting-group__header + .setting-group__body > * + *::before {
+    left: var(--mui-spacing-3);
+}
+.toggle-setting-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mui-spacing-2);
+    cursor: pointer;
+}
+
+.toggle-setting-field--centered {
+    justify-content: center;
+}
+
+.toggle-setting-field__labels {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.toggle-setting-field__label {
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-primary);
+}
+
+.toggle-setting-field__hint {
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+    margin-top: 1px;
+}
+
+.toggle-setting-field__switch {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 38px;
+    height: 22px;
+    margin: 0;
+    border-radius: 11px;
+    background: #e4e4e9;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.toggle-setting-field__switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    transition: transform 0.15s ease;
+}
+
+.toggle-setting-field__switch:checked {
+    background: #0a84ff;
+}
+
+.toggle-setting-field__switch:checked::after {
+    transform: translateX(16px);
+}
+
+.toggle-setting-field__switch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3);
+}
+
+.toggle-setting-field__switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.text-setting-field {
+    min-width: 0;
+}
+
+.text-setting-field:not(.text-setting-field--multiline):not(.text-setting-field--dense) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mui-spacing-2);
+}
+
+.text-setting-field__labels {
+    min-width: 0;
+}
+
+.text-setting-field:not(.text-setting-field--multiline):not(.text-setting-field--dense) .text-setting-field__labels {
+    flex: 1 1 0;
+}
+
+.text-setting-field--multiline .text-setting-field__labels,
+.text-setting-field--dense .text-setting-field__labels {
+    display: block;
+    margin-bottom: var(--mui-spacing-xs);
+}
+
+.text-setting-field--multiline .text-setting-field__labels {
+    margin-bottom: var(--mui-spacing-1-half);
+}
+
+.text-setting-field__label {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-primary);
+}
+
+.text-setting-field__hint {
+    display: block;
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+    margin-top: 1px;
+}
+
+.text-setting-field__control {
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-primary);
+    background: #fff;
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.text-setting-field:not(.text-setting-field--multiline):not(.text-setting-field--dense) .text-setting-field__control {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.text-setting-field--narrow:not(.text-setting-field--multiline):not(.text-setting-field--dense) .text-setting-field__control {
+    width: 160px;
+}
+
+.text-setting-field--multiline .text-setting-field__control,
+.text-setting-field--dense .text-setting-field__control {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.text-setting-field--multiline .text-setting-field__control {
+    resize: vertical;
+}
+
+.text-setting-field__control:focus {
+    border-color: #0a84ff;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+}
+
+.text-setting-field__control:disabled {
+    background: var(--mui-palette-secondary-background);
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.text-setting-field--dense .text-setting-field__label {
+    font-size: 0.6875rem;
+    line-height: 1.4;
+}
+
+.text-setting-field--dense .text-setting-field__control {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+}
+
+.text-setting-field--error .text-setting-field__control {
+    border-color: var(--mui-palette-error-main);
+}
+
+.text-setting-field__error {
+    flex-basis: 100%;
+    font-size: 0.6875rem;
+    color: var(--mui-palette-error-main);
+    margin-top: var(--mui-spacing-xs);
+}
+.color-setting-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mui-spacing-2);
+    min-width: 0;
+}
+
+.color-setting-field__labels {
+    min-width: 0;
+}
+
+.color-setting-field__label {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-primary);
+}
+
+.color-setting-field__hint {
+    display: block;
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+    margin-top: 1px;
+}
+
+.color-setting-field__row {
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+    height: 30px;
+    background: #fff;
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.color-setting-field__row:focus-within {
+    border-color: #0a84ff;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+}
+
+.color-setting-field__hex {
+    font: inherit;
+    font-size: 0.8125rem;
+    width: 96px;
+    color: var(--mui-palette-text-primary);
+    background: transparent;
+    border: none;
+    padding: 0 var(--mui-spacing-1);
+    outline: none;
+}
+
+.color-setting-field__control {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.color-setting-field__swatch {
+    width: 40px;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-right: 1px solid var(--mui-palette-border);
+    cursor: pointer;
+    flex: none;
+}
+
+.color-setting-field__swatch--clear {
+    background: repeating-conic-gradient(#d9d9d9 0% 25%, #ffffff 0% 50%) 0 0 / 10px 10px;
+}
+
+.color-setting-field__swatch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.color-setting-field__palette {
+    position: fixed;
+    z-index: 1300;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    width: 232px;
+    padding: var(--mui-spacing-1-half);
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.color-setting-field__palette-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--mui-palette-text-secondary);
+    margin-bottom: var(--mui-spacing-1);
+}
+
+.color-setting-field__palette-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 24px);
+    justify-content: space-between;
+    row-gap: 8px;
+    margin-bottom: var(--mui-spacing-1-half);
+}
+
+.color-setting-field__palette-color {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+}
+
+.color-setting-field__palette-color--selected {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 2px #fff, 0 0 0 4px #0a84ff;
+}
+
+.color-pair {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-2);
+}
+
+.color-pair__left {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-2);
+    flex: 1;
+    min-width: 0;
+}
+
+.color-pair__pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.color-pair__pill--empty {
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    border: 1px dashed var(--mui-palette-border);
+    box-shadow: none;
+}
+
+.color-pair__meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.color-pair__name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--mui-palette-text-primary);
+}
+
+.color-pair__desc {
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+    line-height: 1.3;
+}
+
+.color-pair__colors {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--mui-spacing-2);
+    flex: none;
+}
+
+.color-pair__colors .color-setting-field {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.color-pair__colors .color-setting-field__label {
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+}
+
+/* A third column beside Background/Text: "Ratio" label + a grade-coloured tag the
+   same height as the colour inputs. Fixed width, always present — no layout shift. */
+.color-pair__contrast {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.color-pair__contrast-label {
+    font-size: 0.6875rem;
+    color: var(--mui-palette-text-secondary);
+}
+
+.color-pair__contrast-tag {
+    box-sizing: border-box;
+    width: 52px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.color-pair__contrast-tag--pass {
+    background: rgba(26, 127, 55, 0.12);
+    color: #1a7f37;
+}
+
+.color-pair__contrast-tag--large {
+    background: rgba(201, 138, 0, 0.16);
+    color: #8a5a00;
+}
+
+.color-pair__contrast-tag--fail {
+    background: rgba(200, 68, 47, 0.12);
+    color: #c8442f;
+}
+
+.color-pair__contrast-tag--none {
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    border: 1px solid var(--mui-palette-border);
+}
+.setting-list__label { display: block; font-weight: 400; font-size: 0.8125rem; }
+.setting-list__hint { display: block; color: var(--mui-palette-text-secondary); font-size: 0.6875rem; margin-bottom: var(--mui-spacing-xxs); }
+.setting-list__item {
+    margin-top: var(--mui-spacing-4);
+}
+.setting-list__item--boxed {
+    margin-top: var(--mui-spacing-2);
+    padding: var(--mui-spacing-3);
+    background: #fff;
+    border-radius: 16px;
+}
+.setting-list__item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--mui-spacing-1);
+}
+.setting-list__item-heading { display: flex; align-items: center; gap: var(--mui-spacing-1); min-width: 0; }
+.setting-list__item-title { font-weight: 500; font-size: 0.8125rem; color: var(--mui-palette-text-secondary); }
+.setting-list__item-controls { display: flex; gap: var(--mui-spacing-xxs); }
+/* Dims an item switched out of use, so its reach is visible at a glance. The dimming is
+   applied to the title and the body rather than the item, because opacity on the item
+   would also fade the switch that caused it — which would read as disabled. */
+.setting-list__item--muted .setting-list__item-title,
+.setting-list__item--muted .setting-list__item-body { opacity: 0.8; }
+.setting-list__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    padding: var(--mui-spacing-xxs);
+    border-radius: 6px;
+    cursor: pointer;
+}
+.setting-list__icon-btn:hover {
+    color: var(--mui-palette-text-primary);
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+.setting-list__icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.setting-list__icon { font-size: 1.05rem; }
+
+.setting-list__add {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mui-spacing-xxs);
+    align-self: flex-start;
+    margin-top: var(--mui-spacing-1-half);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #0a84ff;
+    background: #fff;
+    border: 1px solid var(--mui-palette-border);
+    cursor: pointer;
+    padding: var(--mui-spacing-xxs) var(--mui-spacing-1-half);
+    border-radius: 999px;
+}
+.setting-list__add:hover {
+    background-color: color-mix(in srgb, #0a84ff 8%, transparent);
+    border-color: #0a84ff;
+}
+.setting-list__add-icon { font-size: 1.05rem; }
+/* Inline rows have no card border/padding, so the add button needs more breathing room. */
+.setting-list__item--inline ~ .setting-list__add { margin-top: var(--mui-spacing-2); }
+
+/* Inline variant — numbered-list look: no border, a circular index badge on the left.
+   Rows have no per-field labels (column headers are shown once above), so everything centers cleanly. */
+.setting-list__item--inline {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-2);
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin-top: var(--mui-spacing-1);
+}
+.setting-list__item--inline .setting-list__item-body { flex: 1 1 0; min-width: 0; }
+.setting-list__item--inline .setting-list__item-controls { flex-shrink: 0; width: auto; justify-content: flex-end; }
+
+/* Column-header row, aligned to the rows via matching spacers (no visible circle). */
+.setting-list__header {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--mui-spacing-2);
+    margin-top: var(--mui-spacing-1);
+}
+.setting-list__header .setting-list__item-body { flex: 1 1 0; min-width: 0; }
+.setting-list__header .setting-list__item-body {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mui-palette-text-secondary);
+}
+.setting-list__header-spacer { width: 24px; flex-shrink: 0; }
+.setting-list__header .setting-list__item-body > * > span { padding-inline-start: 9px; }
+.setting-list__controls--ghost { flex-shrink: 0; visibility: hidden; }
+
+/* Index badge. Solid accent + white text for question cards; translucent accent for option rows. */
+.setting-list__num {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+.setting-list__num--solid {
+    background-color: #0a84ff;
+    color: #fff;
+}
+/* Secondary / nested list badge — faded, pill-shaped to fit "1.1". */
+.setting-list__num--muted {
+    width: auto;
+    min-width: 24px;
+    padding: 0 var(--mui-spacing-xs);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--mui-palette-text-secondary) 15%, transparent);
+    color: var(--mui-palette-text-secondary);
+}
+.setting-list__item--inline .setting-list__num {
+    background-color: color-mix(in srgb, #0a84ff 22%, transparent);
+    color: #0a84ff;
+}
+.image-field {
+    margin-bottom: var(--mui-spacing-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-1);
+}
+.image-field__label { font-weight: 400; font-size: 0.8125rem; }
+.image-field__hint { color: var(--mui-palette-text-secondary); font-size: 0.6875rem; }
+
+/* Square preview (1:1) on the left, its height matching the fields column on the right. */
+.image-field__body {
+    display: flex;
+    gap: var(--mui-spacing-2);
+    align-items: flex-start;
+}
+/* Square sized to the fields' height (set inline via JS). The 100px default + aspect-ratio only
+   apply before the first measurement; once measured, width === height === fields height, so the
+   preview is never taller than the fields. */
+.image-field__preview {
+    flex-shrink: 0;
+    width: 100px;
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 8px;
+    background: #fafafa;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.image-field__preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.image-field__placeholder { color: var(--mui-palette-text-secondary); font-size: 0.75rem; }
+
+.image-field__fields {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mui-spacing-2);
+}
+.image-field__fields > * { margin-bottom: 0; }
+.image-field__meta { display: flex; gap: var(--mui-spacing-2); }
+.image-field__meta > * { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
+
+.image-field__error { color: var(--mui-palette-error-main, #d32f2f); font-size: 0.75rem; }
+
+.image-field__stage {
+    position: relative;
+    width: 100%;
+    min-height: 120px;
+    padding: 0;
+    border: 1px dashed var(--mui-palette-border);
+    border-radius: 8px;
+    background: #fafafa;
+    font: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.image-field__preview--upload {
+    position: relative;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+.image-field__stage:disabled,
+.image-field__preview--upload:disabled { cursor: default; }
+.image-field__stage:focus-visible,
+.image-field__preview--upload:focus-visible { outline: 2px solid var(--mui-palette-primary-main); outline-offset: 2px; }
+.image-field__drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--mui-spacing-1);
+    color: var(--mui-palette-text-secondary);
+    font-size: 0.75rem;
+    text-align: center;
+}
+.image-field__drop b { color: var(--mui-palette-primary-main); font-weight: 500; }
+.image-field__busy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mui-spacing-1);
+    background: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+}
+.image-field__tools { display: inline-flex; align-items: center; gap: 2px; }
+.image-field__icon {
+    display: inline-flex;
+    padding: 3px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    font-size: 1.125rem;
+    cursor: pointer;
+}
+.image-field__icon:hover:not(:disabled) { background: var(--mui-palette-background-light); color: var(--mui-palette-text-primary); }
+.image-field__icon:disabled { opacity: 0.4; cursor: default; }
+.image-field--upload { position: relative; }
+.image-field__drop-overlay {
+    position: absolute;
+    inset: calc(-1 * var(--mui-spacing-xs));
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--mui-palette-primary-main);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--mui-palette-primary-main) 15%, transparent);
+    backdrop-filter: blur(4px);
+    color: var(--mui-palette-primary-main);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    pointer-events: none;
+}
+.image-field__text-button {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mui-palette-primary-main);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+.image-field__text-button:hover:not(:disabled) { text-decoration: underline; }
+.image-field__text-button:disabled { opacity: 0.5; cursor: default; }
+.image-field__hover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 1.25rem;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.image-field__hover span { font-size: 0.75rem; font-weight: 500; }
+.image-field__preview--upload:hover:not(:disabled) .image-field__hover,
+.image-field__preview--upload:focus-visible .image-field__hover { opacity: 1; }
+.image-field__toast {
+    position: fixed;
+    bottom: var(--mui-spacing-4);
+    left: 50%;
+    z-index: 1400;
+    padding: var(--mui-spacing-1) var(--mui-spacing-2);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    font-family: "Open Sans", sans-serif;
+    font-size: 0.8125rem;
+    transform: translateX(-50%);
+}
+.image-field__media {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mui-spacing-xs);
+    flex-shrink: 0;
+}
+.image-field__remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mui-palette-text-secondary);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+.image-field__remove:hover:not(:disabled) { color: var(--mui-palette-error-main); text-decoration: underline; }
+.image-field__remove:disabled { opacity: 0.4; cursor: default; }
+.svg-note {
+    padding: 0 6px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--mui-palette-background-light);
+    color: var(--mui-palette-text-secondary);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: help;
+}
+.svg-note:hover { color: var(--mui-palette-text-primary); }
+.image-field__url-label { display: flex; align-items: center; justify-content: space-between; gap: var(--mui-spacing-1); }
+.image-field__body--empty { flex-direction: column; align-items: stretch; }
+.url-setting-field {
+    min-width: 0;
+}
+
+.url-setting-field__label {
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    color: var(--mui-palette-text-primary);
+    margin-bottom: var(--mui-spacing-xs);
+}
+
+.url-setting-field__control {
+    font: inherit;
+    font-size: 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+    color: var(--mui-palette-text-primary);
+    background: #fff;
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 7px;
+    padding: 4px 8px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.url-setting-field__control:focus {
+    border-color: #0a84ff;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+}
+
+.url-setting-field__control:disabled {
+    background: var(--mui-palette-secondary-background);
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.url-setting-field--error .url-setting-field__control {
+    border-color: var(--mui-palette-error-main);
+}
+
+.url-setting-field__box {
+    position: relative;
+}
+
+.url-setting-field__box:has(.url-setting-field__icon) .url-setting-field__control {
+    padding-right: 26px;
+}
+
+.url-setting-field__icon {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    font-size: 0.875rem;
+    color: var(--mui-palette-text-secondary);
+    cursor: help;
+}
+
+.url-setting-field--error .url-setting-field__icon {
+    color: var(--mui-palette-error-main);
+}
+.info-tip {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-inline-start: 4px;
+    font-size: 0.875rem;
+    color: var(--mui-palette-text-secondary);
+    cursor: help;
+}
+
+.info-tip:hover,
+.info-tip:focus-visible { color: var(--mui-palette-text-primary); }
+.billboard-dialog .MuiDialog-paper {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.billboard-dialog__head {
+    flex-shrink: 0;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-1-half);
+    padding: 0 var(--mui-spacing-2);
+    border-bottom: 1px solid var(--mui-palette-border);
+    background: var(--mui-palette-background);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+.billboard-dialog__close {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 8px;
+    background: var(--mui-palette-background);
+    color: var(--mui-palette-text-secondary);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+}
+
+.billboard-dialog__close:hover {
+    background: var(--mui-palette-background-light);
+    color: var(--mui-palette-text-primary);
+}
+
+.billboard-dialog__close:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: 2px;
+}
+
+.billboard-dialog__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.billboard-dialog__title span {
+    font-weight: 400;
+    color: var(--mui-palette-text-secondary);
+}
+
+.billboard-dialog__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--mui-spacing-1);
+    margin-left: auto;
+}
+
+.billboard-dialog__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mui-spacing-xs);
+    padding: var(--mui-spacing-1) var(--mui-spacing-2);
+    border: 1px solid var(--mui-palette-border);
+    border-radius: 8px;
+    background: var(--mui-palette-background);
+    color: var(--mui-palette-text-primary);
+    font: inherit;
+    font-size: 0.78125rem;
+    cursor: pointer;
+}
+
+.billboard-dialog__button:hover:not(:disabled) { background: var(--mui-palette-background-light); }
+
+.billboard-dialog__button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.billboard-dialog__button--primary {
+    border-color: var(--mui-palette-primary-main);
+    background: var(--mui-palette-primary-main);
+    color: #fff;
+    font-weight: 500;
+}
+
+.billboard-dialog__button--primary:hover:not(:disabled) { background: #0a75e0; }
+
+.billboard-dialog__button:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: 2px;
+}
+
+.billboard-dialog__error {
+    flex-shrink: 0;
+    border-radius: 0;
+}
+
+.billboard-host__waiting {
+    min-height: 120px;
+}
+
+  /* ── Category Images V3: the banner editor's dialog and its previews ── */
+  .cib-dialog { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #fff;
+    --mui-palette-background-light: #f6f6f8; --mui-palette-background-paper: #fff; --mui-palette-divider: rgba(0,0,0,0.12);
+    --mui-palette-secondary-background: #f2f2f5; --mui-palette-error-background: #fdecea; --mui-palette-warning-background: #fff4e5;
+    --mui-palette-warning-main: #ed6c02; --mui-palette-info-warning: #ed6c02; }
+  .cib-dialog .bb-editor { overflow: hidden; }
+  .cib-dialog .bb-inspector .ms, .cib-dialog .bb-rail .ms { font-size: inherit; }
+  .billboard-summary .setting-group__title { display: inline-flex; }
+  .cib-summary-views { display: grid; grid-template-columns: 1fr; gap: var(--mui-spacing-2); margin-top: var(--mui-spacing-2); }
+  .cib-summary-views.split { grid-template-columns: 1fr 2fr; align-items: start; }
+  .cib-view { display: flex; flex-direction: column; gap: 6px; }
+  .cib-view-label { font-size: 12px; color: var(--mui-palette-text-secondary); }
+  .cib-screen { position: relative; background: #fff; border: 1px solid var(--mui-palette-border); border-radius: 10px; padding: 10px; overflow: hidden; }
+  .bb-stage__view .cib-view--mobile { width: 330px; }
+  .bb-stage__view .cib-view--desktop { width: 100%; max-width: 860px; }
+  .bb-stage__view .cib-screen { max-height: min(600px, 64vh); overflow-y: auto; border: none; }
+  .cib-page-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+  .cib-page-count { font-size: 11px; font-weight: 400; color: var(--mui-palette-text-secondary); }
+  .cib-view.small .cib-page-head { font-size: 11px; margin-bottom: 6px; }
+  .cib-grid { display: grid; gap: 8px; grid-auto-flow: row dense; }
+  .cib-view.small .cib-grid { gap: 5px; }
+  .cib-tile { display: flex; flex-direction: column; gap: 4px; }
+  .cib-tile-img { aspect-ratio: 3 / 4; background: #f1f1f3; border-radius: 4px; }
+  .cib-tile-line { height: 6px; border-radius: 3px; background: #ececef; }
+  .cib-tile-line.short { width: 55%; }
+  .cib-view.small .cib-tile-line { height: 4px; }
+  .cib-slot { display: flex; min-height: 0; border-radius: 4px; outline: 2px solid #0a84ff; outline-offset: 1px; overflow: hidden; }
+  .cib-slot.clickable { cursor: pointer; }
+  .cib-hidden-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.75); font-size: 13px; color: var(--mui-palette-text-secondary); }
+  .cib-face { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; }
+  .cib-picture { position: relative; flex: 1; min-height: 0; min-width: 0; background: #e9e7e2 center / cover no-repeat; }
+  .cib-picture.empty { background-color: #ececef; }
+  .cib-picture-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: rgba(0,0,0,0.38); }
+  .cib-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 6%; pointer-events: none; }
+  .cib-beside { display: flex; flex-direction: column; flex: 0 0 auto; }
+  .cib-copy { display: inline-flex; flex-direction: column; gap: 4px; max-width: 100%; }
+  .cib-copy-btn { align-self: flex-start; margin-top: 4px; padding: 4px 10px; border-radius: 2px; background: #1d1d1f; color: #fff; }
+  .cib-copy-btn.link { padding: 0; background: none; color: inherit; text-decoration: underline; }
+  .cib-overlay[style*="center"] .cib-copy-btn { align-self: center; }
+  .cib-pin { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; color: #000; font-size: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .cib-stage-banner { display: flex; max-width: 100%; max-height: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+  .cib-pin-list { display: flex; flex-direction: column; gap: 6px; }
+  .cib-pin-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .cib-pin-num { width: 20px; height: 20px; border-radius: 50%; background: #1d1d1f; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+  .cib-pin-sku { flex: 1; font-variant-numeric: tabular-nums; }
+  .cib-pin-where { font-size: 12px; color: var(--mui-palette-text-secondary); }
 </style>
 </head>
 <body>
@@ -540,9 +2929,6 @@ const state = {
   tab: 'content',
   template: 'default',
   statusOpen: false,
-  editVersion: loadEditVersion(),
-  historyPanelOpen: false,   // version 4's side panel
-  footerPopover: null,   // version 3's history card: null or 'full'
   listSearch: '',
   expSearch: '',
   variantSearchMode: 'title',
@@ -1002,9 +3388,10 @@ function buildApp(s) {
         s.view === 'list' ? buildListView(s) : s.view === 'experiments' ? buildExperimentsView(s) : buildEditorView(s)
       )
     ),
+    s.view === 'editor' ? cibDialog(s) : null,
     s.view === 'editor' ? hsModal(s) : null,
-    s.view === 'editor' ? buildVersionSwitcher(s) : null,
-    s.view === 'editor' && s.historyPanelOpen ? buildHistoryPanel(s) : null
+    s.view === 'editor' && s.componentTitle === CATEGORY_IMAGES ? ciVersionSwitcher(s) : null,
+
   );
 }
 
@@ -1391,79 +3778,11 @@ function fmtHistoryTime(t) {
   if (dayDiff === 1) return `Yesterday, ${hm}`;
   return `${d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}, ${hm}`;
 }
-function initials(name) {
-  return name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-}
-// The white history card behind the footer name (version 3): a "History" header over
-// the list of recent edits.
-const POPOVER_CARD = { background:'#fff', borderRadius:'6px', boxShadow:'0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14)', overflow:'hidden' };
-function avatarBubble(name, size) {
-  return h('span', { style:{ width:`${size}px`, height:`${size}px`, borderRadius:'50%', background:'#e3f2fd', color:'#1565c0', fontSize: size >= 32 ? '13px' : '11px', fontWeight:'600', display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:'0' }},
-    name === 'You' ? 'Y' : initials(name));
-}
-function historyCardBody(entries) {
-  return [
-    h('div', { style:{ padding:'14px 16px 10px', fontSize:'15px', fontWeight:'600', borderBottom:'1px solid rgba(0,0,0,0.08)' }}, 'History'),
-    entries.length === 0
-      ? h('div', { style:{ padding:'16px', fontSize:'14px', color:'rgba(0,0,0,0.55)', lineHeight:'1.5' }}, 'No edits yet. Edits show here once the variant is saved.')
-      // three and a half 56px rows show before the list scrolls; the cut-off
-      // row hints that there is more
-      : h('div', { class:'scroll', style:{ padding:'4px 0', maxHeight:'200px', overflowY:'auto' }},
-          ...entries.map(e =>
-            h('div', { style:{ display:'flex', alignItems:'flex-start', gap:'12px', padding:'10px 16px', minHeight:'56px', boxSizing:'border-box' }},
-              avatarBubble(e.by, 32),
-              h('div', { style:{ minWidth:'0' }},
-                h('div', { style:{ fontSize:'14px', color:'rgba(0,0,0,0.87)', lineHeight:'1.4' }}, h('span', { style:{ fontWeight:'600' }}, e.by), ` ${e.action}`),
-                h('div', { style:{ fontSize:'12px', color:'rgba(0,0,0,0.55)', marginTop:'2px' }}, fmtHistoryTime(e.at))
-              )
-            )
-          )
-        )
-  ];
-}
-// ─── EDITOR-INFO VERSIONS ────────────────────────────────────────────────────
-// Ways to show who last edited a variant, compared with the floating switcher
-// at the bottom of the editor:
-//   1: one footer row, production's line | "Last edited by {name}, {time}"
-//   2: production's line plus a small avatar whose tooltip gives the details
-//   3: "(avatar) Last edited {time} by {name}" with the name underlined; clicking the
-//      name opens a white card listing every edit
-//   4: the footer's avatar + "Last edited {time} by {name}" is a link
-//      (underlined on hover) that opens the activity log in a side panel
-const EDIT_VERSIONS = [['1','One row'], ['2','Avatar'], ['3','Combined'], ['4','Side panel']];
-// runs while the initial state is built, before EDIT_VERSIONS exists, so the
-// allowed keys are spelled out here
-function loadEditVersion() {
-  // choices saved under the old letters (B, C, E, F) carry over to 1–4
-  const OLD = { B:'1', C:'2', E:'3', F:'4' };
-  try { let v = localStorage.getItem('xpm-edit-version'); v = OLD[v] || v; if (['1','2','3','4'].includes(v)) return v; } catch (e) {}
-  return '4';
-}
-function setEditVersion(v) {
-  try { localStorage.setItem('xpm-edit-version', v); } catch (e) {}
-  setState({ editVersion: v, footerPopover: null, historyPanelOpen: false });
-}
-// "13 min ago", "2 hours ago", "3 days ago": the footer's short relative time,
-// matching "Published 10 min ago"
-function fmtShortAgo(t) {
-  const min = Math.floor((Date.now() - t) / 60000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min} min ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr} hour${hr === 1 ? '' : 's'} ago`;
-  const d = Math.floor(hr / 24);
-  return `${d} day${d === 1 ? '' : 's'} ago`;
-}
-// "19/11/2026" and "14:32", as the back office writes dates
-const pad2 = n => String(n).padStart(2, '0');
-function fmtDayMonthYear(t) { const d = new Date(t); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`; }
-function fmtHourMin(t) { const d = new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
-
 function buildFooterInfo(s, v) {
   const muted = 'rgba(0,0,0,0.55)';
   const production = h('div', { style:{ display:'flex', alignItems:'center', gap:'8px', fontSize:'15px', color:muted, whiteSpace:'nowrap' }}, icon('history',{fontSize:'20px'}), 'Published 10 min ago');   // the site publish/update time, not the last edit
   const last = historyFor(v)[0];
-  if (s.editVersion === '1' && last) {
+  if (last) {
     return h('div', { style:{ display:'flex', alignItems:'center', gap:'16px', flexWrap:'wrap', rowGap:'6px' }},
       production,
       h('div', { style:{ width:'1px', height:'20px', background:'rgba(0,0,0,0.15)' }}),
@@ -1471,141 +3790,7 @@ function buildFooterInfo(s, v) {
         icon('person',{fontSize:'20px'}), `Last edited by ${last.by}, ${fmtHistoryTime(last.at).replace(/^Just now$/, 'just now')}`)
     );
   }
-  if (s.editVersion === '2' && last) {
-    // the same thin divider as version 1 keeps the avatar apart from the site line
-    return h('div', { style:{ display:'flex', alignItems:'center', gap:'16px' }},
-      production,
-      h('div', { style:{ width:'1px', height:'20px', background:'rgba(0,0,0,0.15)' }}),
-      h('span', { class:'hero-tip one-line', tabindex:'0', 'aria-label':`Last edited by ${last.by}`,
-        'data-tooltip':`Last edited by ${last.by} on ${fmtDayMonthYear(last.at)} at ${fmtHourMin(last.at)}`,
-        style:{ width:'26px', height:'26px', borderRadius:'50%', background:'#e3f2fd', color:'#1565c0', fontSize:'11px', fontWeight:'600', display:'inline-flex', alignItems:'center', justifyContent:'center', cursor:'default', flexShrink:'0' }},
-        last.by === 'You' ? 'Y' : initials(last.by))
-    );
-  }
-  if ((s.editVersion === '3' || s.editVersion === '4') && last) {
-    // who last edited comes first, then the publish time after the divider
-    return h('div', { style:{ display:'flex', alignItems:'center', gap:'16px' }},
-      buildFooterAvatar(s, v, last),
-      h('div', { style:{ width:'1px', height:'20px', background:'rgba(0,0,0,0.15)' }}),
-      production
-    );
-  }
   return production;
-}
-
-// ─── 3: footer name opens a history card ─────────────────────────────────────
-// The underlined name opens the history card (every edit) above the footer.
-// The card closes a moment after the pointer leaves the name and card, on a
-// second click of the name, or on Escape.
-//
-// Leaving is tracked from one document-level mousemove listener rather than
-// mouseleave: every state change re-renders the page, and a re-rendered node
-// never gets the leave event for the node it replaced.
-let _footerCloseTimer = null;
-document.addEventListener('mousemove', e => {
-  if (state.view !== 'editor' || state.editVersion !== '3' || !state.footerPopover) return;
-  const inside = e.target.closest && e.target.closest('[data-footer-pop]');
-  if (inside) { clearTimeout(_footerCloseTimer); _footerCloseTimer = null; }
-  else if (!_footerCloseTimer) _footerCloseTimer = setTimeout(() => { _footerCloseTimer = null; setState({ footerPopover:null }); }, 250);
-});
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if (state.historyPanelOpen) setState({ historyPanelOpen:false });
-  else if (state.footerPopover) setState({ footerPopover:null });
-});
-
-function buildFooterAvatar(s, v, last) {
-  // the avatar leads its phrase, the way the history icon leads the site line
-  const phraseStyle = { display:'inline-flex', alignItems:'center', gap:'8px', fontSize:'15px', color:'rgba(0,0,0,0.55)', whiteSpace:'nowrap', cursor:'pointer' };
-  // 4: the avatar and "Last edited {time} by {name}" together are the link:
-  // hovering anywhere on them underlines the text and shows "View activity
-  // log"; clicking opens the panel. The edit time sits beside the publish time
-  // so unpublished changes are easy to spot.
-  if (s.editVersion === '4') {
-    const openPanel = () => setState({ historyPanelOpen:true });
-    return h('span', { class:'footer-activity hero-tip one-line', 'data-tooltip':'View activity log', role:'button', tabindex:'0', 'aria-haspopup':'dialog',
-      'aria-label':`Last edited ${fmtShortAgo(last.at)} by ${last.by}. View activity log`,
-      onClick: openPanel, onKeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPanel(); } },
-      style: phraseStyle },
-      avatarBubble(last.by, 26),
-      h('span', { class:'footer-activity-text', style:{ textUnderlineOffset:'3px' }}, `Last edited ${fmtShortAgo(last.at)} by ${last.by}`));
-  }
-  // 3: only the underlined name is interactive; clicking it opens the history
-  // card above the footer, and clicking it again closes it
-  const open = !!s.footerPopover;
-  const toggle = () => setState(p => ({ footerPopover: p.footerPopover ? null : 'full' }));
-  return h('div', { 'data-footer-pop':'1', style:{ position:'relative', display:'inline-flex' }},
-    h('span', { style:{ ...phraseStyle, cursor:'default' }},
-      avatarBubble(last.by, 26),
-      h('span', {}, `Last edited ${fmtShortAgo(last.at)} by `,
-        h('span', { role:'button', tabindex:'0', 'aria-haspopup':'dialog', 'aria-expanded': String(open), 'aria-label':`${last.by}. Show edit history`,
-          onClick: toggle, onKeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } },
-          style:{ color:'rgba(0,0,0,0.87)', textDecoration:'underline', textUnderlineOffset:'3px', cursor:'pointer' }},
-          last.by))),
-    // the card sits above the phrase; its 8px bottom padding bridges the gap so
-    // moving the pointer up into it doesn't count as leaving
-    open ? h('div', { style:{ position:'absolute', left:'-16px', bottom:'100%', paddingBottom:'8px', zIndex:'31' }},
-      h('div', { style:{ width:'320px', ...POPOVER_CARD }}, ...historyCardBody(historyFor(v)))) : null
-  );
-}
-
-// ─── 4: history side panel ───────────────────────────────────────────────────
-// Slides in from the right over a dimmed page, like production's Live Version
-// panel: a header with the variant's name and a close button, then every edit,
-// newest first. Each edit reads like an activity feed: the person's avatar,
-// "{name} {verb} the {field}", and the date and time beneath. Closes on ×, a
-// click on the dimmed page, or Escape.
-function buildHistoryPanel(s) {
-  const v = s.variants.find(x => x.id === s.selectedVariantId);
-  const entries = historyFor(v);
-  const close = () => setState({ historyPanelOpen:false });
-  return h('div', {},
-    h('div', { onClick: close, style:{ position:'fixed', inset:'0', zIndex:'60', background:'rgba(0,0,0,0.5)', animation:'fade-in 200ms ease' }}),
-    h('aside', { role:'dialog', 'aria-label':'Activity log', style:{ position:'fixed', top:'0', right:'0', bottom:'0', width:'440px', maxWidth:'100vw', zIndex:'61', background:'#fff', boxShadow:'0 4px 16px rgba(0,0,0,0.1)', display:'flex', flexDirection:'column', animation:'slide-in-right 225ms cubic-bezier(0,0,0.2,1)' }},
-      h('div', { style:{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'16px', padding:'24px' }},
-        // "Activity Log" is the title; the variant's name sits beneath it in
-        // secondary text and shortens with an ellipsis when it's long
-        h('div', { style:{ minWidth:'0' }},
-          h('h2', { style:{ margin:'0', fontSize:'17.6px', fontWeight:'500', lineHeight:'1.6' }}, 'Activity Log'),
-          h('div', { style:{ fontSize:'14px', color:'rgba(0,0,0,0.6)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}, v ? (v.name || 'New Variant') : '')),
-        h('span', { class:'mui-icon-btn', role:'button', 'aria-label':'Close', onClick: close }, icon('close', { fontSize:'24px' }))),
-      h('div', { class:'mui-divider' }),
-      h('div', { class:'scroll', style:{ flex:'1', minHeight:'0', overflowY:'auto', padding:'8px 0 24px' }},
-        entries.length === 0
-          ? h('div', { style:{ padding:'16px 24px', fontSize:'14px', color:'rgba(0,0,0,0.6)' }}, 'No edits yet. Edits show here once the variant is saved.')
-          : null,
-        ...entries.map(e =>
-          h('div', { style:{ display:'flex', alignItems:'flex-start', gap:'16px', padding:'16px 24px' }},
-            avatarBubble(e.by, 36),
-            h('div', { style:{ flex:'1', minWidth:'0', display:'flex', flexDirection:'column', gap:'4px' }},
-              h('div', { style:{ fontSize:'15px', color:'rgba(0,0,0,0.87)', lineHeight:'1.4' }},
-                h('span', { style:{ fontWeight:'600' }}, e.by), ` ${e.verb || 'changed'} the `,
-                e.field === 'variant' ? 'variant' : h('span', { style:{ fontWeight:'600' }}, e.field || 'variant')),
-              h('div', { style:{ fontSize:'13px', color:'rgba(0,0,0,0.6)' }}, `${fmtDayMonthYear(e.at)} at ${fmtHourMin(e.at)}`)
-            )
-          )
-        )
-      )
-    )
-  );
-}
-
-// A floating switcher flips between the versions. It sits in the empty foot of
-// the variants panel (rail + page padding + panel padding from the left) so it
-// never covers the editor's footer.
-function buildVersionSwitcher(s) {
-  const left = (s.secondaryCollapsed ? RAIL_W.collapsed : RAIL_W.expanded) + 28 + 16;
-  return h('div', { style:{ position:'fixed', left:`${left}px`, bottom:'40px', zIndex:'50', maxWidth:'328px', display:'flex', flexDirection:'column', gap:'6px', padding:'8px 8px 6px', background:'#212121', borderRadius:'12px', boxShadow:'0 4px 16px rgba(0,0,0,0.25)' }},
-    h('span', { style:{ padding:'0 6px', fontSize:'11px', letterSpacing:'.3px', color:'rgba(255,255,255,0.6)' }}, 'Prototype: last edited by'),
-    h('div', { style:{ display:'flex', flexWrap:'wrap', gap:'4px' }},
-      ...EDIT_VERSIONS.map(([k, label]) => {
-        const on = s.editVersion === k;
-        return h('div', { onClick:()=>setEditVersion(k), role:'button', 'aria-pressed':String(on),
-          style:{ padding:'5px 11px', borderRadius:'999px', fontSize:'12px', fontWeight:'500', cursor:'pointer', whiteSpace:'nowrap', background: on ? '#fff' : 'transparent', color: on ? 'rgba(0,0,0,0.87)' : 'rgba(255,255,255,0.85)' }},
-          `${k} · ${label}`);
-      })
-    )
-  );
 }
 
 // Only the Highlights Banner layout tracks a dirty flag so far; everywhere else
@@ -2279,64 +4464,967 @@ function buildFeedbackFormTemplate(s) {
 }
 
 // ── CATEGORY IMAGES ───────────────────────────────────────────────────────────
-// Mirrors the storefront's Category Images content (testimonials types in
-// frontend-next): a template, an optional shoppable image with tagged
-// products, and the category image cards placed in the product grid. Each card
-// reuses the hero banner's Visual, Link and Live Text layers.
+// Mirrors the production XPM form for Category Images (components/4.category-images.json):
+// a template, an optional shoppable image, and up to 8 category image cards.
+// Each card's header holds its grid placement (Position for 1 slot, Row and
+// Alignment for 2 slots); the body holds Show on, slots, text, link, Klaviyo
+// and media. "Show on" is the prototype's proposal: a card can show on desktop
+// and mobile, desktop only, or mobile only, so a brand can pair two cards to
+// use a different size or image per screen.
 const CATEGORY_IMAGES = 'Category Images';
-const CI_MAX_CARDS = 6;
+const CI_MAX_CARDS = 8;
 const CI_TEMPLATES = [['text','Text Overlay'], ['image','Text below image']];
 const CI_ALIGN = ['Left', 'Center', 'Right'];
+const CI_SHOW_ON = [['both','Desktop & mobile'], ['desktop','Desktop only'], ['mobile','Mobile only']];
+const CI_SHOW_ON_BADGE = { desktop:'Desktop only', mobile:'Mobile only' };
+const CI_SHOW_ON_TIP = 'Pick which screens this card appears on. To show a different size or image on mobile, add a second card set to Mobile only and set this one to Desktop only.';
 
-function ciNewCard() { return { ...heroNewSlide(), open:true, row:'', align:'Center', slots:'1' }; }
+// V1 adds "Show on" (desktop & mobile / desktop only / mobile only). V2 keeps
+// today's single slot setting and adds a "Different on desktop" toggle: when
+// it's on, `slots`, `position`, `row` and `align` apply to mobile and the
+// `*Desktop` fields to desktop. Off, a card behaves exactly as it does today.
+const CI_VERSIONS = [['1','Show on'], ['2','Slots per device'], ['3','Banner']];
+function loadCiVersion() {
+  try { const v = localStorage.getItem('xpm-ci-version'); if (['1','2','3'].includes(v)) return v; } catch (e) {}
+  return '1';
+}
+function setCiVersion(v) {
+  try { localStorage.setItem('xpm-ci-version', v); } catch (e) {}
+  setState({ ci_version: v, ci_cards: ciDemoCards(v) });
+}
+
+// "New" badges mark what the prototype adds, for presenting it. They are off by
+// default so nobody reads them as part of the design.
+function loadCiShowNew() {
+  try { return localStorage.getItem('xpm-ci-show-new') === '1'; } catch (e) { return false; }
+}
+function setCiShowNew(on) {
+  try { localStorage.setItem('xpm-ci-show-new', on ? '1' : '0'); } catch (e) {}
+  setState({ ci_showNew: on });
+}
+function ciNew() { return state.ci_showNew ? h('span', { class:'ci-new-pill' }, 'New') : null; }
+
+function ciNewCard() {
+  return { open:true, slots:'1', position:'', row:'', align:'Left', showOn:'both',
+    diffDesktop:false, slotsDesktop:'1', positionDesktop:'', rowDesktop:'', alignDesktop:'Left',
+    textHtml:'', padBlock:'X Small', padInline:'X Small', diffPadDesktop:false, padBlockDesktop:'X Small', padInlineDesktop:'X Small', link:'', klaviyoMB:'', klaviyoDT:'',
+    mediaType:'image', image:'', imageMobile:'', videoId:'', videoIdMobile:'' };
+}
 // a shoppable image carries the slide fields, so it can hold a live text layer too
 function ciNewShop() { return { ...heroNewSlide(), shopOpen:true }; }
 // a new variant: no shoppable image and one empty card
-function ciBlank() { return { ci_template:'text', ci_shop:null, ci_cards:[ciNewCard()] }; }
-// the demo variants open on a filled shoppable image and one two-slot card
+function ciBlank() { return { ci_template:'text', ci_shop:null, ci_cards:[state && state.ci_version === '3' ? ciNewBanner() : ciNewCard()] }; }
+// The demo variant has no shoppable image and shows one promo as one slot on
+// desktop and as a full-width two-slot card on mobile: two cards with Show on
+// in V1, one card with a slot count per device in V2.
+function ciDemoCards(version) {
+  const img = name => `https://cdn.oakandluna.com/digital-asset/category/${name}.jpg`;
+  if (version === '3') {
+    // one standard New In banner: 2 slots on mobile, 1 on desktop
+    const card = ciNewBanner();
+    return [{ ...card,
+      mobile:{ ...ciNewPlace(), slots:'2', row:'4' }, desktop:{ ...ciNewPlace(), slots:'1', position:'9' },
+      banner:{ ...card.banner, image:{ src:img('new-in-desktop'), alt:'New In', title:'' }, link:'/collections/new-in',
+        liveText:{ ...cibDefaultLiveText(), position:'bottom-left', liveTextColor:'#ffffff', contentPaddingBlock:'spacing-sm', contentPaddingInline:'spacing-sm',
+          content:[{ id:'l1', text:'New In', variant:'headline2' }], button:{ text:'Shop now', buttonVariant:'link', buttonIcon:'arrow' } } } }];
+  }
+  if (version === '2') {
+    return [{ ...ciNewCard(), slots:'2', row:'3', align:'Left', slotsDesktop:'1', positionDesktop:'5',
+      textHtml:'<span style="font-size:22px">New In</span>', link:'https://www.oakandluna.com/collections/new-in',
+      image:img('new-in-desktop'), imageMobile:img('new-in-mobile') }];
+  }
+  return [
+      { ...ciNewCard(), slots:'1', position:'5', showOn:'desktop',
+        textHtml:'<span style="font-size:22px">New In</span>', link:'https://www.oakandluna.com/collections/new-in',
+        image:img('new-in-desktop') },
+      { ...ciNewCard(), open:false, slots:'2', row:'3', align:'Left', showOn:'mobile',
+        textHtml:'<span style="font-size:22px">New In</span>', link:'https://www.oakandluna.com/collections/new-in',
+        imageMobile:img('new-in-mobile') },
+  ];
+}
 function ciDefaults() {
-  return {
-    ci_template: 'text',
-    ci_shop: { ...heroNewSlide(), desktopImage:true, mobileImage:true, shopOpen:true, pinStyle:hsSeedPinStyle(),
-      products:[ hsSeedProduct('101-01-049-01', [70,52], [62,74]), hsSeedProduct('101-01-055-02', [28,76], [22,44]) ] },
-    ci_cards: [{ ...ciNewCard(), row:'6', align:'Center', slots:'2',
-      responsive:true, mobileImage:true, desktopImage:true, linkUrl:'/collections/necklaces',
-      textLayer:true, texts:[{ text:'Shop the Look', typography:'headline2' }] }],
-  };
+  const ci_version = loadCiVersion();
+  return { ci_version, ci_showNew: loadCiShowNew(), ci_template:'text', ci_shop:null, ci_cards: ciDemoCards(ci_version) };
 }
 
 function setCiCard(i, patch) { setState(p => ({ ci_cards: p.ci_cards.map((c,j)=> j===i ? { ...c, ...patch } : c) })); }
 function setCiShop(patch)    { setState(p => ({ ci_shop: { ...p.ci_shop, ...patch } })); }
 
-// Same card shell as a hero slide; Row, Alignment and Product slots place the
-// card in the product grid, then come the layers.
+// an input in the card header must not toggle the card open/closed
+const ciStop = e => e.stopPropagation();
+
+function ciHeaderInput(label, value, onInput) {
+  return h('label', { class:'ci-head-field', onClick:ciStop },
+    h('span', {}, label),
+    h('input', { class:'hero-input', type:'number', min:'1', value, placeholder:'–', onInput }));
+}
+function ciHeaderSelect(label, value, onPick) {
+  const sel = heroSelect(value, CI_ALIGN, onPick, { minWidth:'110px' });
+  return h('label', { class:'ci-head-field', onClick:ciStop }, h('span', {}, label), sel);
+}
+function ciUrlField(label, ico, value, placeholder, onInput) {
+  return heroField(h('span', { class:'ci-icon-label' }, icon(ico, { fontSize:'18px' }), label),
+    h('input', { class:'hero-input', value, placeholder, onInput }));
+}
+
+// Media follows the production rules: one slot has a single image or video;
+// two slots have a desktop and a mobile one. Show on hides the side that
+// will never be seen, so a Mobile only card asks for the mobile asset only.
+function ciMediaFields(s, card, set) {
+  const isVideo = card.mediaType === 'video';
+  // A 2-slot card (or one that is 2 slots on either screen) needs a desktop
+  // and a mobile asset; a card that is 1 slot everywhere has a single one.
+  const perDevice = s.ci_version === '2' && card.diffDesktop;
+  const single = card.slots !== '2' && !(perDevice && card.slotsDesktop === '2');
+  if (single) {
+    return isVideo
+      ? [ciUrlField('Video ID*', 'movie', card.videoId, 'Vimeo ID, e.g. 123456789', e=>set({ videoId:e.target.value }))]
+      : [ciUrlField('Image URL*', 'image', card.image, 'https://cdn.../image.jpg', e=>set({ image:e.target.value }))];
+  }
+  const showDesktop = perDevice || card.showOn !== 'mobile';
+  const showMobile  = perDevice || card.showOn !== 'desktop';
+  return isVideo
+    ? [ showDesktop ? ciUrlField('Desktop Video ID*', 'desktop_windows', card.videoId, 'Vimeo ID, e.g. 123456789', e=>set({ videoId:e.target.value })) : null,
+        showMobile  ? ciUrlField('Mobile Video ID*', 'smartphone', card.videoIdMobile, 'Vimeo ID, e.g. 123456789', e=>set({ videoIdMobile:e.target.value })) : null ]
+    : [ showDesktop ? ciUrlField('Desktop Image URL*', 'desktop_windows', card.image, 'https://cdn.../desktop.jpg', e=>set({ image:e.target.value })) : null,
+        showMobile  ? ciUrlField('Mobile Image URL*', 'smartphone', card.imageMobile, 'https://cdn.../mobile.jpg', e=>set({ imageMobile:e.target.value })) : null ];
+}
+
+// V2: one row per screen with its slot count and where the card goes. One
+// slot is placed after a product (Position); two slots take a row (Row), and
+// only desktop has room to align them, since two slots fill mobile's 2 columns.
+function ciPlaceInput(label, value, onInput) {
+  return h('label', { class:'ci-pad-field' }, h('span', {}, label),
+    h('input', { class:'hero-input', type:'number', min:'1', value, placeholder:'–', style:{ width:'80px', minWidth:'0', flex:'none' }, onInput }));
+}
+function ciDesktopOverride(card, set) {
+  const on = card.diffDesktop;
+  const flip = () => set({ diffDesktop: !on });
+  const place = card.slotsDesktop === '2'
+    ? [ ciPlaceInput('Row*', card.rowDesktop, e=>set({ rowDesktop:e.target.value })),
+        h('label', { class:'ci-pad-field' }, h('span', {}, 'Alignment'), heroSelect(card.alignDesktop, CI_ALIGN, v=>set({ alignDesktop:v }), { minWidth:'110px' })) ]
+    : [ ciPlaceInput('Position*', card.positionDesktop, e=>set({ positionDesktop:e.target.value })) ];
+  return [
+    heroField(h('span', { class:'ci-icon-label' }, 'Use different slots on desktop', ciNew()), toggle(on, flip)),
+    on ? heroField('Desktop slots',
+      heroRadios(card.slotsDesktop, [['1','1 slot'], ['2','2 slots']], v=>set({ slotsDesktop:v })),
+      h('div', { class:'ci-device-place' }, ...place)) : null,
+  ];
+}
+
+// Text padding uses the banner's live-text scale. One pair of values applies to
+// every screen; the toggle splits it into Mobile and Desktop panels side by
+// side, as the banner's device settings do. Turning it on starts desktop from
+// the current values.
+// inside a device panel the select fills the panel's width
+function ciPadSelect(label, value, onPick, inPanel) {
+  return h('label', { class:'ci-pad-field' }, h('span', {}, label),
+    heroSelect(value, HERO_PADDING, onPick, inPanel ? { width:'100%' } : { minWidth:'140px' }));
+}
+function ciDevicePanel(title, ...fields) {
+  return h('div', { class:'ci-device-panel' }, h('div', { class:'ci-device-title' }, title), h('div', { class:'ci-device-body' }, ...fields));
+}
+function ciTextPadding(card, set) {
+  const on = card.diffPadDesktop;
+  const flip = () => set(on ? { diffPadDesktop:false } : { diffPadDesktop:true, padBlockDesktop:card.padBlock, padInlineDesktop:card.padInline });
+  const shared = inPanel => [ ciPadSelect('Padding Block', card.padBlock, v=>set({ padBlock:v }), inPanel),
+                             ciPadSelect('Padding Inline', card.padInline, v=>set({ padInline:v }), inPanel) ];
+  return [
+    heroField(h('span', { class:'ci-icon-label' }, 'Text padding', ciNew()),
+      ...(on
+        ? [ h('div', { class:'ci-device-panels' },
+              ciDevicePanel('Mobile', ...shared(true)),
+              ciDevicePanel('Desktop',
+                ciPadSelect('Padding Block', card.padBlockDesktop, v=>set({ padBlockDesktop:v }), true),
+                ciPadSelect('Padding Inline', card.padInlineDesktop, v=>set({ padInlineDesktop:v }), true))) ]
+        : shared(false))),
+    heroField('Use different padding on desktop', toggle(on, flip)),
+  ];
+}
+
 function ciCard(s, card, i, removable) {
   const set = p => setCiCard(i, p);
-  const name = 'Category image ' + (i+1);
+  const v2 = s.ci_version === '2';
+  const twoSlots = card.slots === '2';
+  const badge = v2 ? null : CI_SHOW_ON_BADGE[card.showOn];
+  // with the desktop override on, the header's placement is mobile's
+  const mobileOnly = v2 && card.diffDesktop;
   return h('div', { class:'hero-slide ci-card' + (card.open ? ' open' : '') },
     h('div', { class:'hero-slide-head', onClick:()=>set({ open: !card.open }) },
-      heroBadge('#' + (i+1), null, 'idx'),
-      h('div', { class:'hero-slide-name', style:{ flex:'1' }}, name),
       h('div', { class:'tb', title: card.open ? 'Collapse' : 'Expand',
-        style:{ width:'34px', height:'34px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', color:'rgba(0,0,0,0.54)' }},
-        icon(card.open ? 'expand_less' : 'expand_more', { fontSize:'22px' })),
-      removable ? h('div', { class:'tb', title:'Delete category image', onClick:e=>{ e.stopPropagation(); setState(p=>({ ci_cards:p.ci_cards.filter((_,j)=>j!==i) })); },
-        style:{ width:'34px', height:'34px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', cursor:'pointer', color:'rgba(0,0,0,0.45)' }},
-        icon('close',{fontSize:'20px'})) : null
+        style:{ width:'28px', height:'28px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', color:'rgba(0,0,0,0.54)' }},
+        icon(card.open ? 'expand_less' : 'expand_more', { fontSize:'20px' })),
+      h('div', { class:'hero-slide-name' }, 'Category image ' + (i+1)),
+      badge ? heroBadge(badge, null, 'pill ci-show-badge') : null,
+      h('div', { class:'ci-head-fields' },
+        twoSlots
+          ? [ ciHeaderInput('Row*', card.row, e=>set({ row:e.target.value })),
+              ciHeaderSelect('Alignment', card.align, v=>set({ align:v })) ]
+          : ciHeaderInput('Position*', card.position, e=>set({ position:e.target.value }))
+      ),
+      removable ? h('div', { class:'tb', title:'Remove Category image #' + (i+1), onClick:e=>{ e.stopPropagation(); setState(p=>({ ci_cards:p.ci_cards.filter((_,j)=>j!==i) })); },
+        style:{ width:'30px', height:'30px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', cursor:'pointer', color:'rgba(0,0,0,0.45)' }},
+        icon('close',{fontSize:'18px'})) : null
     ),
     !card.open ? null : h('div', { class:'hero-slide-body' },
-      heroField('Row*', h('input', { class:'hero-input', type:'number', min:'1', value:card.row, placeholder:'e.g. 6', style:{ width:'110px', flex:'none' },
-        onInput:e=>set({ row:e.target.value }) })),
-      heroField('Alignment', heroSelect(card.align, CI_ALIGN, v=>set({ align:v }), { minWidth:'140px' })),
-      heroField('Product slots', heroRadios(card.slots, [['1','1 slot'], ['2','2 slots']], v=>set({ slots:v }))),
-      heroVisualLayer(s, card, set, false),
-      heroLinkLayer(card, set),
-      heroTextLayer(s, card, set, { buttons:false })
+      ...(v2 ? [
+        heroField(mobileOnly ? 'Mobile slots' : 'Product slots',
+          heroRadios(card.slots, [['1','1 slot'], ['2','2 slots']], v=>set({ slots:v })),
+          mobileOnly && twoSlots ? h('span', { class:'ci-hint' }, 'Full width on mobile') : null),
+        ...ciDesktopOverride(card, set) ] : [
+      heroField(h('span', { class:'ci-icon-label' }, 'Show on',
+          h('span', { class:'hero-tip', 'data-tooltip':CI_SHOW_ON_TIP, tabindex:'0', 'aria-label':CI_SHOW_ON_TIP, style:{ display:'inline-flex', cursor:'help', color:'rgba(0,0,0,0.5)' }},
+            icon('info', { fontSize:'16px' })),
+          ciNew()),
+        heroRadios(card.showOn, CI_SHOW_ON, v=>set({ showOn:v }))),
+      heroField('Product slots', heroRadios(card.slots, [['1','1 slot'], ['2','2 slots']], v=>set({ slots:v }))) ]),
+      heroField('Text*', h('div', { class:'ci-rich' },
+        aiRichToolbar('Default Regular', true),
+        richEditor(()=>card.textHtml, html=>{ state.ci_cards[i].textHtml = html; }))),
+      ...ciTextPadding(card, set),
+      heroField('Link', h('input', { class:'hero-input', value:card.link, placeholder:'https://…', onInput:e=>set({ link:e.target.value }) })),
+      heroField('Klaviyo form MB', h('input', { class:'hero-input', value:card.klaviyoMB, onInput:e=>set({ klaviyoMB:e.target.value }) })),
+      heroField('Klaviyo form DT', h('input', { class:'hero-input', value:card.klaviyoDT, onInput:e=>set({ klaviyoDT:e.target.value }) })),
+      heroField('Background Media', heroRadios(card.mediaType, [['image','Image'], ['video','Video']], v=>set({ mediaType:v }))),
+      ...ciMediaFields(s, card, set).filter(Boolean)
     )
   );
 }
 
+// ── V3: each category image is a banner ──────────────────────────────────────
+// Each card is one banner edited in the banner component's own editor, ported
+// from site-experience-manager (develop, shared/editors/billboardEditor): the
+// page shows a summary with an Edit button, and Edit opens the full-screen
+// editor with its rail, device stage and inspector. A category image has one
+// banner and no slides. Where a billboard has "Display settings" (Show on
+// devices, Grid or Carousel, then a Mobile / Desktop table), a category image
+// has its grid placement in the same shape: Show on devices, then Product
+// slots, Position, Row and Alignment per device. 2×2 is the size Shop the look
+// uses today.
+const CIB_DEVICES = ['mobile', 'desktop'];
+const CIB_DEVICE_NAME = { mobile:'Mobile', desktop:'Desktop' };
+const CIB_DEVICE_WIDTH = { mobile:390, desktop:1600 };
+const CIB_GRID_COLS = { mobile:2, desktop:4 };
+const CIB_SHOW_ON = [['both','Mobile & Desktop'], ['mobile','Mobile only'], ['desktop','Desktop only']];
+const CIB_SLOTS = [['1','1 slot'], ['2','2 slots'], ['4','2×2']];
+const CIB_ALIGN = [['left','Left'], ['center','Center'], ['right','Right']];
+const CIB_KINDS = [['image','Image','One image, or one per device'], ['video','Video','Plays over the image'],
+  ['text','Text only','Copy on a color, no artwork'], ['hotspot','Shoppable','Image with product pins']];
+const CIB_TABS = [['artwork','Artwork'], ['pins','Products'], ['text','Live text'], ['link','Link']];
+const CIB_TYPO = ['headline1','headline2','headline3','headline4','headline5','headline6','headline7','headline8','headline9','headline10','headline11','headline12',
+  'text1','text2','text3','text4','text5','text6','text7','text8','text9','caption1','caption2','paragraph1','paragraph2','paragraph3','paragraph4',
+  'links1','button1','button2','disclaimer1','disclaimer2','ribbons1'];
+const CIB_BTN_VARIANTS = [['primary','Primary'], ['secondary','Secondary'], ['link','Link'], ['button-link','Button Link']];
+const CIB_BTN_ICONS = [['none','None'], ['arrow','Arrow']];
+const CIB_PADDING = [['none','0'], ['spacing-xs','12px'], ['spacing-sm','16px'], ['spacing-md','24px'], ['spacing-lg','32px'], ['spacing-xl','40px'], ['spacing-xxl','60px'], ['spacing-xxxl','72px']];
+const CIB_PAD_PX = Object.fromEntries(CIB_PADDING.map(([k, l]) => [k, parseInt(l, 10) || 0]));
+const CIB_LINK_TYPES = [['url','Open a link'], ['klaviyo','Open a Klaviyo form']];
+const CIB_UPLOAD_RULES = 'JPG, PNG, GIF, WebP, AVIF, SVG, up to 2 MB';
+const CIB_VIDEO_SWITCHES = [['autoPlay','Autoplay'], ['muted','Muted','Browsers block autoplay with sound.'], ['loop','Loop'], ['controls','Controls']];
+// stand-ins for the image library: "Choose image" takes the next one
+const CIB_LIBRARY = ['new-in-desktop', 'new-in-mobile', 'bestsellers-desktop', 'gifts-desktop']
+  .map(n => `https://cdn.oakandluna.com/digital-asset/category/${n}.jpg`);
+// The CDN doesn't serve these to the mockup, so each library image draws as a
+// soft placeholder photo; the field still shows its real-looking URL.
+const CIB_PHOTO_TONES = [['#d9c7b4','#b99a7f','#efe4d6'], ['#c9b8c4','#9d8696','#ece2e8'], ['#c4c9b8','#8f9a7f','#e6ebdd'], ['#d6c2a8','#a8865e','#f1e6d4']];
+function cibShown(src) {
+  const n = CIB_LIBRARY.indexOf(src);
+  if (n < 0) return src;
+  const [a, b, c] = CIB_PHOTO_TONES[n % CIB_PHOTO_TONES.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><radialGradient id="g" cx="40%" cy="35%" r="80%"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${a}"/></radialGradient><filter id="f"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="300" height="400" fill="url(#g)"/><g filter="url(#f)" opacity="0.8"><circle cx="190" cy="150" r="70" fill="${b}"/><circle cx="90" cy="280" r="55" fill="${c}"/><circle cx="220" cy="320" r="40" fill="${b}"/></g></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+const CIB_OVERLAY = ['top-left','top-center','top-right','middle-left','center','middle-right','bottom-left','bottom-center','bottom-right'];
+const CIB_OVERLAY_ARROWS = { 'top-left':'↖','top-center':'↑','top-right':'↗','middle-left':'←',center:'','middle-right':'→','bottom-left':'↙','bottom-center':'↓','bottom-right':'↘' };
+const CIB_PLACE = { top:['above-start','above-center','above-end'], left:['before-start','before-center','before-end'],
+  right:['after-start','after-center','after-end'], bottom:['below-start','below-center','below-end'] };
+const CIB_PLACE_ARROWS = { 'above-start':'↖','above-center':'↑','above-end':'↗','before-start':'↖','before-center':'←','before-end':'↙',
+  'after-start':'↗','after-center':'→','after-end':'↘','below-start':'↙','below-center':'↓','below-end':'↘' };
+const CIB_POS_LABELS = { 'top-left':'Top Left (on image)','top-center':'Top Center (on image)','top-right':'Top Right (on image)',
+  'middle-left':'Middle Left (on image)',center:'Center (on image)','middle-right':'Middle Right (on image)',
+  'bottom-left':'Bottom Left (on image)','bottom-center':'Bottom Center (on image)','bottom-right':'Bottom Right (on image)',
+  'above-start':'Above Image, Start','above-center':'Above Image, Center','above-end':'Above Image, End',
+  'before-start':'Before Image, Start','before-center':'Before Image, Center','before-end':'Before Image, End',
+  'after-start':'After Image, Start','after-center':'After Image, Center','after-end':'After Image, End',
+  'below-start':'Below Image, Start','below-center':'Below Image, Center','below-end':'Below Image, End' };
+
+// ── model ────────────────────────────────────────────────────────────────────
+function ciNewPlace() { return { slots:'1', position:'', row:'', align:'left' }; }
+function cibDefaultLiveText() {
+  return { content:[], display:'overlay', position:'center', liveTextColor:'#000000', backgroundColor:'transparent', contentPaddingBlock:'none', contentPaddingInline:'none' };
+}
+// the banner is a billboard slide, plus the mockup's pin fields for the hotspot editor
+function cibNewBanner() {
+  return { mode:'standard', isResponsive:false, isVideoEnabled:false, image:{ src:'', alt:'', title:'' }, video:null,
+    liveText:undefined, linkType:'url', link:'', klaviyoMobileFormId:'', klaviyoDesktopFormId:'',
+    products:[], pinStyle:hsPinStyleDefaults() };
+}
+function ciNewBanner() {
+  return { open:true, devices:'both', mobile:ciNewPlace(), desktop:ciNewPlace(), banner:cibNewBanner(), stash:{} };
+}
+function ciShownOn(card) { return card.devices || 'both'; }
+function cibOnly(card) { return card.devices === 'mobile' || card.devices === 'desktop' ? card.devices : null; }
+function cibPerDevice(b) { return !!b.image && !('src' in b.image); }
+function cibSrc(b, device) {
+  if (!b.image) return '';
+  return (('src' in b.image) ? b.image.src : (b.image[device] || {}).src) || '';
+}
+function cibHasArt(b) { return !!(cibSrc(b, 'mobile').trim() || cibSrc(b, 'desktop').trim()); }
+function cibHasVideo(b) { return !!(b.video && ((b.video.mobile || '').trim() || (b.video.desktop || '').trim())); }
+function cibKind(b) {
+  if (b.mode === 'hotspot') return 'hotspot';
+  if (b.isVideoEnabled || cibHasVideo(b)) return 'video';
+  if (cibHasArt(b)) return 'image';
+  return b.liveText ? 'text' : 'image';
+}
+const CIB_KIND_NAME = { image:'Image banner', video:'Video banner', text:'Text banner', hotspot:'Shoppable banner' };
+
+// what the banner editor's renderGaps says, about one banner instead of a slide
+function cibGaps(b) {
+  const kind = cibKind(b), gaps = [];
+  if (kind === 'video') {
+    const m = b.video && (b.video.mobile || '').trim(), d = b.video && (b.video.desktop || '').trim();
+    if (!m && !d) gaps.push('No videos yet. Add one for Mobile and one for Desktop.');
+    else if (!m || !d) gaps.push(`Only the ${m ? 'Mobile' : 'Desktop'} video is set. Add the ${m ? 'Desktop' : 'Mobile'} one too, or no video plays.`);
+  }
+  if (kind === 'image' || kind === 'video') {
+    if (!cibHasArt(b)) gaps.push(b.liveText ? 'No artwork, so this renders as a text-only banner.' : 'No artwork and no copy — this banner will not appear at all.');
+    else if (cibPerDevice(b)) {
+      if (!cibSrc(b, 'mobile').trim()) gaps.push('No Mobile image, so this banner will not appear on Mobile.');
+      if (!cibSrc(b, 'desktop').trim()) gaps.push('No Desktop image, so this banner will not appear on Desktop.');
+    }
+  }
+  if (kind === 'text' && !b.liveText) gaps.push('No artwork and no copy — this banner will not appear at all.');
+  if (kind === 'hotspot') {
+    if (!cibHasArt(b)) gaps.push('A shoppable banner with no artwork does not appear at all.');
+    if (!b.products.length) gaps.push('No products tagged yet, so nothing on this banner is clickable.');
+    const linked = b.linkType === 'klaviyo' ? !!((b.klaviyoMobileFormId || '').trim() || (b.klaviyoDesktopFormId || '').trim()) : !!(b.link || '').trim();
+    if (linked && !(b.liveText && b.liveText.button && b.liveText.button.text)) gaps.push('A link is set but there is no CTA button, so nothing on this banner opens it.');
+  }
+  return gaps;
+}
+
+// "Mobile: Row 4 · 2 slots → Desktop: Position 9", like the rail's display summary
+function cibPlaceText(p, device) {
+  if (p.slots === '1') return 'Position ' + (p.position || '–');
+  const size = p.slots === '4' ? '2×2' : '2 slots';
+  return 'Row ' + (p.row || '–') + ' · ' + size + (device === 'desktop' ? ' · ' + (CIB_ALIGN.find(([k]) => k === p.align) || CIB_ALIGN[0])[1] : '');
+}
+function cibPlaceSummary(card) {
+  return CIB_DEVICES.filter(d => !cibOnly(card) || cibOnly(card) === d)
+    .map(d => `${CIB_DEVICE_NAME[d]}: ${cibPlaceText(card[d], d)}`).join(' → ');
+}
+
+// ── writes ───────────────────────────────────────────────────────────────────
+function cibIndex() { return state.cib ? state.cib.card : -1; }
+function setCib(patch) { setState(p => ({ cib: { ...p.cib, ...patch } })); }
+function cibSetCard(i, fn) { setState(p => ({ ci_cards: p.ci_cards.map((c, k) => k === i ? { ...c, ...fn(c) } : c) })); }
+function cibSet(i, patch) { cibSetCard(i, c => ({ banner: { ...c.banner, ...patch } })); }
+function cibSetText(i, patch, desktop) {
+  cibSetCard(i, c => {
+    const lt = c.banner.liveText || cibDefaultLiveText();
+    return { banner: { ...c.banner, liveText: desktop ? { ...lt, desktop: { ...(lt.desktop || {}), ...patch } } : { ...lt, ...patch } } };
+  });
+}
+// editing a device's column also turns the stage to that device, as the editor's DeviceFocus does
+function cibSetPlace(i, device, patch) {
+  setState(p => ({ ci_cards: p.ci_cards.map((c, k) => k === i ? { ...c, [device]: { ...c[device], ...patch } } : c),
+    cib: p.cib ? { ...p.cib, device } : p.cib }));
+}
+
+// the banner editor's kindChange: switching kind keeps what it can, and
+// remembers what it drops so switching back brings it back
+function cibSetKind(i, next) {
+  cibSetCard(i, c => {
+    const b = c.banner, stash = { ...(c.stash || {}) };
+    const artwork = { image: b.image || stash.image || { src:'', alt:'', title:'' } };
+    const noVideo = { isVideoEnabled:false, video:null };
+    let change;
+    if (next === 'image') change = { mode:'standard', ...artwork, ...noVideo };
+    else if (next === 'video') change = { mode:'standard', ...artwork, isVideoEnabled:true, video: b.video || stash.video || { mobile:'', desktop:'' },
+      videoConfig: b.videoConfig || { autoPlay:true, muted:true, loop:true, controls:false } };
+    else if (next === 'hotspot') change = { mode:'hotspot', ...artwork, ...noVideo };
+    else {
+      const lt = b.liveText || stash.liveText || cibDefaultLiveText();
+      change = { mode:'standard', ...noVideo, image:undefined, liveText: lt.liveTextColor === '#ffffff' && lt.backgroundColor === 'transparent' ? { ...lt, liveTextColor:'#000000' } : lt };
+    }
+    if (b.image && change.image === undefined && 'image' in change) stash.image = b.image;
+    if (b.video && change.video === null) stash.video = b.video;
+    return { banner: { ...b, ...change }, stash };
+  });
+}
+function cibSetArtDirection(i, on) {
+  cibSetCard(i, c => {
+    const b = c.banner, stash = { ...(c.stash || {}) };
+    if (on) {
+      const single = b.image && 'src' in b.image ? b.image : { src:'', alt:'', title:'' };
+      return { banner: { ...b, isResponsive:true, image: { mobile:{ ...single }, desktop:{ ...single } } } };
+    }
+    if (b.image && !('src' in b.image)) {
+      stash.image = b.image;
+      const keep = (b.image.desktop && b.image.desktop.src) ? b.image.desktop : b.image.mobile;
+      return { banner: { ...b, isResponsive:false, image: keep || { src:'', alt:'', title:'' } }, stash };
+    }
+    return { banner: { ...b, isResponsive:false } };
+  });
+}
+function cibSetImage(i, device, patch) {
+  cibSetCard(i, c => {
+    const b = c.banner;
+    if (device && b.image && !('src' in b.image)) return { banner: { ...b, image: { ...b.image, [device]: { ...b.image[device], ...patch } } } };
+    return { banner: { ...b, image: { ...(b.image && 'src' in b.image ? b.image : { src:'', alt:'', title:'' }), ...patch } } };
+  });
+}
+function cibOpen(i) {
+  const card = state.ci_cards[i];
+  setState({ cib: { card:i, sel:'banner', device: cibOnly(card) || 'mobile', tab:'artwork' } });
+}
+function cibClose() { setState({ cib:null }); }
+
+// ── the editor's kit (site settings fields), as plain DOM ────────────────────
+function cibSvg(viewBox, inner, cls) {
+  const wrap = document.createElement('span');
+  wrap.innerHTML = `<svg class="${cls || ''}" viewBox="${viewBox}" aria-hidden="true">${inner}</svg>`;
+  return wrap.firstChild;
+}
+const CIB_GLYPH = {
+  mobile: '<rect x="5" y="1.5" width="6" height="13" rx="1.5"/><path d="M6.9 12.9h2.2"/>',
+  desktop: '<rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M6 14h4"/>',
+};
+function kDevice(device) {
+  return h('span', { class:'bb-device-label' }, cibSvg('0 0 16 16', CIB_GLYPH[device], 'bb-device-label__glyph'), CIB_DEVICE_NAME[device]);
+}
+function kInfo(text) { return h('span', { class:'info-tip hero-tip', 'data-tooltip':text, tabindex:'0', 'aria-label':text }, icon('info', { fontSize:'14px' })); }
+function kGroup(title, action, ...children) {
+  return h('div', { class:'setting-group' },
+    h('div', { class:'setting-group__card' },
+      title || action ? h('div', { class:'setting-group__header' }, title ? h('span', { class:'setting-group__title' }, title) : null, action || null) : null,
+      h('div', { class:'setting-group__body' }, ...children)));
+}
+function kToggle(label, hint, value, onChange, disabled) {
+  return h('label', { class:'toggle-setting-field' },
+    h('span', { class:'toggle-setting-field__labels' },
+      h('span', { class:'toggle-setting-field__label' }, label),
+      hint ? h('span', { class:'toggle-setting-field__hint' }, hint) : null),
+    h('input', { type:'checkbox', class:'toggle-setting-field__switch', checked: value ? 'checked' : false, disabled: disabled ? 'disabled' : false,
+      onChange: e => onChange(e.target.checked) }));
+}
+function kText(label, value, onInput, opts = {}) {
+  return h('div', { class:'text-setting-field' + (opts.dense ? ' text-setting-field--dense' : '') },
+    h('span', { class:'text-setting-field__labels' }, label ? h('span', { class:'text-setting-field__label' }, label) : null,
+      opts.hint ? h('span', { class:'text-setting-field__hint' }, opts.hint) : null),
+    h('input', { type:'text', class:'text-setting-field__control', value, placeholder: opts.placeholder || '', onInput: e => onInput(e.target.value) }));
+}
+function kUrl(label, value, onInput, placeholder) {
+  return h('div', { class:'url-setting-field' },
+    h('span', { class:'url-setting-field__label' }, label),
+    h('div', { class:'url-setting-field__box' },
+      h('input', { type:'text', inputmode:'url', class:'url-setting-field__control', value, placeholder, onInput: e => onInput(e.target.value) })));
+}
+function kSelect(cls, value, options, onPick, disabled) {
+  const sel = h('select', { class:cls, disabled: disabled ? 'disabled' : false, onChange: e => onPick(e.target.value) });
+  options.forEach(([v, l]) => { const o = h('option', { value:v }, l); if (v === value) o.selected = true; sel.appendChild(o); });
+  return sel;
+}
+function kChoice(label, value, options, onPick, opts = {}) {
+  const menu = opts.menu || (!opts.segmented && options.length > 7);
+  return h('div', { class:'bb-choice' + (menu ? ' bb-choice--menu' : '') },
+    h('span', { class:'bb-choice__labels' },
+      h('span', { class:'bb-choice__label' }, label, opts.info ? kInfo(opts.info) : null),
+      opts.hint ? h('span', { class:'bb-choice__hint' }, opts.hint) : null),
+    menu ? kSelect('bb-choice__select', value, options, onPick, opts.disabled)
+      : h('span', { class:'bb-choice__segments', role:'group', 'aria-label':label },
+          ...options.map(([v, l]) => h('button', { type:'button', class:'bb-choice__segment', 'aria-pressed':String(value === v),
+            disabled: opts.disabled ? 'disabled' : false, onClick: () => onPick(v) }, l))));
+}
+function kStep(label, value, options, onPick, disabled) {
+  const at = options.findIndex(([v]) => v === value);
+  const known = at >= 0;
+  const step = by => { const next = known ? options[at + by] : options[by > 0 ? 0 : options.length - 1]; if (next) onPick(next[0]); };
+  return h('div', { class:'bb-choice' },
+    h('span', { class:'bb-choice__labels' }, h('span', { class:'bb-choice__label' }, label)),
+    h('div', { class:'bb-step', role:'group', 'aria-label':label },
+      h('button', { type:'button', class:'bb-step__button', 'aria-label':`Less ${label.toLowerCase()}`, disabled: disabled || (known && at === 0) ? 'disabled' : false, onClick: () => step(-1) }, icon('remove', { fontSize:'16px' })),
+      h('span', { class:'bb-step__value' }, known ? options[at][1] : value),
+      h('button', { type:'button', class:'bb-step__button', 'aria-label':`More ${label.toLowerCase()}`, disabled: disabled || (known && at === options.length - 1) ? 'disabled' : false, onClick: () => step(1) }, icon('add', { fontSize:'16px' }))));
+}
+function kColor(label, value, onInput) {
+  const hex = /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#000000';
+  const clear = (value || '').trim().toLowerCase() === 'transparent';
+  return h('div', { class:'color-setting-field' },
+    h('span', { class:'color-setting-field__labels' }, h('span', { class:'color-setting-field__label' }, label)),
+    h('div', { class:'color-setting-field__control' },
+      h('div', { class:'color-setting-field__row' },
+        h('input', { type:'color', class:'color-setting-field__swatch' + (clear ? ' color-setting-field__swatch--clear' : ''), value:hex, 'aria-label':`${label} colour`,
+          style:{ padding:'0', background: clear ? '' : hex }, onInput: e => onInput(e.target.value) }),
+        h('input', { type:'text', class:'color-setting-field__hex', value: value || '', maxlength:'7', onInput: e => onInput(e.target.value) }))));
+}
+// the Mobile / Desktop table the banner editor uses for per-device settings
+function kDeviceTable(card, rows, title) {
+  const only = cibOnly(card);
+  const devices = only ? [only] : CIB_DEVICES;
+  return h('div', { class:'bb-devices' + (only ? ' bb-devices--single' : '') + (title ? ' bb-devices--titled' : '') },
+    title ? h('span', { class:'bb-devices__corner setting-group__title' }, title) : h('span', { class:'bb-devices__corner', 'aria-hidden':'true' }),
+    ...devices.map(d => h('span', { class:'bb-devices__head' }, kDevice(d))),
+    ...rows.map(row => h('div', { class:'bb-devices__row' },
+      h('span', { class:'bb-devices__label' }, row.label, row.hint ? kInfo(row.hint) : null),
+      ...devices.map(d => h('div', { class:'bb-follow' },
+        h('div', { class:'bb-devices__cell' }, h('span', { class:'bb-devices__tag', 'aria-hidden':'true' }, kDevice(d)), row.cell(d)))))));
+}
+
+// ── previews ─────────────────────────────────────────────────────────────────
+const CIB_TYPE_PX = v => /^headline[1-3]$/.test(v) ? 22 : /^headline/.test(v) ? 17 : /^(paragraph|text[1-4])/.test(v) ? 13 : 11;
+function cibCopy(b, device, scale = 1) {
+  const lt = b.liveText;
+  if (!lt) return null;
+  const d = device === 'desktop' && lt.desktop ? { ...lt, ...lt.desktop } : lt;
+  const lines = (lt.content || []).filter(l => l.text);
+  const btn = lt.button && lt.button.text ? lt.button : null;
+  if (!lines.length && !btn) return null;
+  return h('div', { class:'cib-copy', style:{ color:d.liveTextColor || '#000', background:d.backgroundColor || 'transparent',
+      padding:`${CIB_PAD_PX[d.contentPaddingBlock] * scale}px ${CIB_PAD_PX[d.contentPaddingInline] * scale}px` }},
+    ...lines.map(l => h('div', { style:{ fontSize:`${CIB_TYPE_PX(l.variant) * scale}px`, fontWeight: /^headline/.test(l.variant) ? '500' : '400', lineHeight:'1.2' }}, l.text)),
+    btn ? h('span', { class:'cib-copy-btn' + (btn.buttonVariant === 'link' || btn.buttonVariant === 'button-link' ? ' link' : ''), style:{ fontSize:`${11 * scale}px` }},
+      btn.text, btn.buttonIcon === 'arrow' ? ' →' : '') : null);
+}
+// the banner's face: artwork with its copy over it or beside it
+function cibFace(b, device, scale = 1) {
+  const kind = cibKind(b);
+  const src = cibSrc(b, device);
+  const lt = b.liveText ? (device === 'desktop' && b.liveText.desktop ? { ...b.liveText, ...b.liveText.desktop } : b.liveText) : null;
+  const copy = cibCopy(b, device, scale);
+  const pos = lt ? lt.position : 'center';
+  const overlay = kind === 'text' || kind === 'hotspot' || CIB_OVERLAY.includes(pos);
+  const picture = h('div', { class:'cib-picture' + (src ? '' : ' empty'), style: src ? { backgroundImage:`url("${cibShown(src)}")` } : (kind === 'text' ? { background: (lt && lt.backgroundColor !== 'transparent' && lt.backgroundColor) || '#f1efe9' } : {}) },
+    !src && kind !== 'text' ? h('span', { class:'cib-picture-empty' }, icon(kind === 'video' ? 'smart_display' : 'image', { fontSize:`${20 * scale}px` }), scale >= 1 ? (kind === 'video' ? 'No video' : 'No artwork') : null) : null,
+    kind === 'hotspot' ? (b.products || []).map((p, n) => p[device] ? h('span', { class:'cib-pin', style:{ left:p[device].x + '%', top:p[device].y + '%' }}, String(n + 1)) : null) : null,
+    copy && overlay ? h('div', { class:'cib-overlay', style: cibOverlayAlign(pos) }, copy) : null);
+  if (!copy || overlay) return h('div', { class:'cib-face' }, picture);
+  const side = pos.split('-')[0];
+  const align = pos.endsWith('-end') ? 'flex-end' : pos.endsWith('-center') ? 'center' : 'flex-start';
+  const dir = side === 'above' || side === 'below' ? 'column' : 'row';
+  const text = h('div', { class:'cib-beside', style:{ alignSelf: dir === 'column' ? align : 'stretch', justifyContent: dir === 'row' ? align : 'flex-start' }}, copy);
+  return h('div', { class:'cib-face', style:{ flexDirection: dir }}, side === 'above' || side === 'before' ? [text, picture] : [picture, text]);
+}
+function cibOverlayAlign(pos) {
+  const [v, hz] = pos === 'center' ? ['middle', 'center'] : pos.split('-');
+  return { justifyContent: { top:'flex-start', middle:'center', bottom:'flex-end' }[v] || 'center',
+    alignItems: { left:'flex-start', center:'center', right:'flex-end' }[hz] || 'center',
+    textAlign: { left:'left', center:'center', right:'right' }[hz] || 'center' };
+}
+// where the banner lands in the product grid: [rowStart, colStart, rowSpan, colSpan]
+function cibCells(p, device) {
+  const cols = CIB_GRID_COLS[device];
+  if (p.slots === '1') {
+    const n = Math.max(1, parseInt(p.position, 10) || 1) - 1;
+    return [Math.floor(n / cols) + 1, (n % cols) + 1, 1, 1];
+  }
+  const row = Math.max(1, parseInt(p.row, 10) || 1);
+  const rows = p.slots === '4' ? 2 : 1;
+  if (device === 'mobile') return [row, 1, rows, 2];
+  const col = p.align === 'right' ? 3 : p.align === 'center' ? 2 : 1;
+  return [row, col, rows, 2];
+}
+// a category page's product grid with the banner in its slots
+function cibGridView(card, device, opts = {}) {
+  const [r0, c, rs, cs] = cibCells(card[device], device);
+  const cols = CIB_GRID_COLS[device];
+  // the page summary shows the row before the banner, the banner and the row after
+  const from = opts.small ? Math.max(1, r0 - 1) : 1;
+  const r = r0 - from + 1;
+  const rows = opts.small ? r + rs : Math.max(r + rs, 4);
+  const tiles = rows * cols - rs * cs;
+  const hidden = cibOnly(card) && cibOnly(card) !== device;
+  return h('div', { class:'cib-view cib-view--' + device + (opts.small ? ' small' : '') },
+    opts.label ? h('div', { class:'cib-view-label' }, opts.label) : null,
+    h('div', { class:'cib-screen' },
+      from > 1 ? h('div', { class:'cib-page-head' }, h('span', { class:'cib-page-count' }, `Rows ${from}–${from + rows - 1} of the grid`))
+        : h('div', { class:'cib-page-head' }, h('span', {}, 'Rings'), h('span', { class:'cib-page-count' }, '128 products')),
+      h('div', { class:'cib-grid', style:{ gridTemplateColumns:`repeat(${cols}, 1fr)` }},
+        hidden ? null : h('div', { class:'cib-slot' + (opts.onBanner ? ' clickable' : ''), style:{ gridRow:`${r} / span ${rs}`, gridColumn:`${c} / span ${cs}`, aspectRatio:`${cs * 3} / ${rs * 4.5}` },
+          onClick: opts.onBanner || undefined,
+          // on the stage, keep the banner in view inside the scrolling page
+          ref: opts.small ? undefined : el => setTimeout(() => { const sc = el.closest('.cib-screen'); if (sc) sc.scrollTop = Math.max(0, el.offsetTop - sc.offsetTop - 60); }) },
+          cibFace(card.banner, device, opts.small ? 0.55 : 0.8)),
+        ...Array.from({ length: tiles }, () => h('div', { class:'cib-tile' }, h('div', { class:'cib-tile-img' }), h('div', { class:'cib-tile-line' }), h('div', { class:'cib-tile-line short' })))),
+      hidden ? h('div', { class:'cib-hidden-note' }, `Hidden on ${CIB_DEVICE_NAME[device]}`) : null));
+}
+// the banner alone, at the shape its slots give it on this device
+function cibSlideView(card, device) {
+  const p = card[device];
+  const [, , rs, cs] = cibCells(p, device);
+  const cell = device === 'mobile' ? 150 : 170;
+  return h('div', { class:'cib-stage-banner', style:{ width:`${cs * cell}px`, height:`${rs * cell * 4 / 3}px` }}, cibFace(card.banner, device, 1));
+}
+
+// ── the full-screen editor ───────────────────────────────────────────────────
+function cibRail(s, card, i) {
+  const ed = s.cib;
+  const b = card.banner;
+  const thumb = cibSrc(b, ed.device);
+  return h('nav', { class:'bb-rail', 'aria-label':'Category image sections' },
+    h('div', { class:'bb-rail__section' },
+      h('div', { class:'bb-rail__head' }, h('span', { class:'bb-rail__legend' }, 'Category image ' + (i + 1))),
+      h('button', { type:'button', class:'bb-rail__item', 'aria-current':String(ed.sel === 'place'), onClick: () => setCib({ sel:'place' }) },
+        h('span', { class:'bb-rail__glyph bb-rail__glyph--display' }, '▦'),
+        h('span', { class:'bb-rail__text' },
+          h('span', { class:'bb-rail__label' }, 'Grid placement'),
+          h('span', { class:'bb-rail__summary' }, cibPlaceSummary(card))),
+        icon('edit', { fontSize:'15px', class:'bb-rail__edit' }))),
+    h('div', { class:'bb-rail__section' },
+      h('div', { class:'bb-rail__head' }, h('span', { class:'bb-rail__legend' }, 'Banner')),
+      h('div', { class:'bb-rail__item bb-rail__slide', role:'button', tabindex:'0', 'aria-current':String(ed.sel === 'banner'), onClick: () => setCib({ sel:'banner' }) },
+        h('span', { class:'bb-rail__thumb', style: thumb ? { backgroundImage:`url("${cibShown(thumb)}")` } : {} }),
+        h('span', { class:'bb-rail__label' }, CIB_KIND_NAME[cibKind(b)]))));
+}
+function cibStage(s, card, i) {
+  const ed = s.cib;
+  const only = cibOnly(card);
+  const device = only || ed.device;
+  const place = ed.sel === 'place';
+  return h('div', { class:'bb-stage' },
+    h('div', { class:'bb-stage__bar' },
+      h('span', { class:'bb-stage__devices', role:'group', 'aria-label':'Preview device' },
+        ...CIB_DEVICES.filter(d => !only || d === only).map(d =>
+          h('button', { type:'button', 'aria-pressed':String(device === d), onClick: () => setCib({ device:d }) },
+            cibSvg('0 0 16 16', CIB_GLYPH[d], 'bb-stage__deviceGlyph'), CIB_DEVICE_NAME[d],
+            h('i', { class:'bb-stage__deviceWidth' }, `${CIB_DEVICE_WIDTH[d]}px`))))),
+    h('div', { class:'bb-stage__view' },
+      place ? cibGridView(card, device, { onBanner: () => setCib({ sel:'banner' }) }) : cibSlideView(card, device)),
+    h('p', { class:'bb-stage__hint' }, place
+      ? 'The category page, laid out the way the storefront lays it out. Click the banner to edit it.'
+      : 'The banner at the size its product slots give it on this device.'));
+}
+function cibPlaceForm(s, card, i) {
+  const posOpts = Array.from({ length:48 }, (_, n) => [String(n + 1), String(n + 1)]);
+  const rowOpts = Array.from({ length:12 }, (_, n) => [String(n + 1), String(n + 1)]);
+  const off = (label, text) => kStep(label, text, [], () => {}, true);
+  const rows = [
+    { label:'Product slots', cell: d => kChoice('Product slots', card[d].slots, CIB_SLOTS, v => cibSetPlace(i, d, { slots:v,
+      // a new size starts somewhere: row 1 or position 1 until it's set
+      ...(v === '1' ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) },
+    { label:'Position', hint:'The product position a 1-slot image takes in the grid.',
+      cell: d => card[d].slots === '1' ? kStep('Position', card[d].position || '', posOpts, v => cibSetPlace(i, d, { position:v })) : off('Position', '—') },
+    { label:'Row', hint:'The row a 2-slot or 2×2 image starts on.',
+      cell: d => card[d].slots !== '1' ? kStep('Row', card[d].row || '', rowOpts, v => cibSetPlace(i, d, { row:v })) : off('Row', '—') },
+    { label:'Alignment', hint:'Mobile has 2 columns, so 2 slots and 2×2 already fill the row.',
+      cell: d => card[d].slots === '1' ? off('Alignment', '—')
+        : d === 'mobile' ? off('Alignment', 'Full width')
+        : kChoice('Alignment', card[d].align, CIB_ALIGN, v => cibSetPlace(i, d, { align:v }), { segmented:true }) },
+  ];
+  return [
+    kGroup(null, null, kChoice('Show on devices', ciShownOn(card), CIB_SHOW_ON, v => cibSetCard(i, () => ({ devices:v })), { segmented:true })),
+    kGroup(null, null, kDeviceTable(card, rows, 'Placement in the product grid')),
+  ];
+}
+function cibKindField(card, i) {
+  const kind = cibKind(card.banner);
+  const F = '<rect x="2" y="4" width="44" height="28" rx="2"/>';
+  const FIG = {
+    image: F,
+    video: F + '<path d="M20 13l9 5-9 5z" fill="#fff" fill-opacity="0.9"/>',
+    text: '<rect x="2" y="4" width="44" height="28" rx="2" fill-opacity="0.14"/><rect x="9" y="13" width="30" height="3.5" rx="1.75"/><rect x="9" y="19" width="30" height="3.5" rx="1.75"/><rect x="9" y="25" width="18" height="3.5" rx="1.75"/>',
+    hotspot: F + '<circle cx="17" cy="15" r="3.2" fill="#fff" fill-opacity="0.95"/><circle cx="32" cy="24" r="3.2" fill="#fff" fill-opacity="0.95"/>',
+  };
+  return h('div', { class:'bb-kind', role:'group', 'aria-label':'Banner kind' },
+    ...CIB_KINDS.map(([id, label, note]) => h('button', { type:'button', class:'bb-kind__option', 'aria-pressed':String(kind === id), title:note, onClick: () => cibSetKind(i, id) },
+      cibSvg('0 0 48 36', FIG[id], 'bb-kind__figure'), h('b', {}, label))));
+}
+function cibTabs(s, kind, active, pins) {
+  const closed = { image:['pins'], video:['pins'], text:['artwork','pins'], hotspot:[] }[kind];
+  const G = {
+    artwork: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><circle cx="5.75" cy="6.75" r="1.1"/><path d="M2.5 11l3-2.75 2.5 2 2-1.75 3.5 3"/>',
+    pins: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v5M5.5 8h5"/>',
+    text: '<path d="M3 4.5h10M3 8h10M3 11.5h6"/>',
+    link: '<path d="M6.5 9.5l3-3"/><path d="M9 4.75l.75-.75a2.65 2.65 0 013.75 3.75l-.75.75"/><path d="M7 11.25l-.75.75A2.65 2.65 0 012.5 8.25L3.25 7.5"/>',
+  };
+  return h('div', { class:'bb-tabs', role:'tablist', 'aria-label':'Banner sections' },
+    ...CIB_TABS.filter(([id]) => !closed.includes(id)).map(([id, label]) =>
+      h('button', { type:'button', role:'tab', class:'bb-tabs__tab', 'aria-selected':String(active === id), onClick: () => setCib({ tab:id }) },
+        cibSvg('0 0 16 16', G[id], 'bb-tabs__glyph'), label,
+        id === 'pins' && pins > 0 ? h('span', { class:'bb-tabs__count' }, String(pins)) : null)));
+}
+function cibResolveTab(kind, tab) {
+  const closed = { image:['pins'], video:['pins'], text:['artwork','pins'], hotspot:[] }[kind];
+  return closed.includes(tab) ? CIB_TABS.map(([id]) => id).find(id => !closed.includes(id)) : tab;
+}
+// the image field the banner editor uses: a drop stage when empty, a preview
+// with Replace and Remove once set, and URL / Alt / Title beside it
+function cibArtworkField(card, i, device, urlLabel) {
+  const b = card.banner;
+  const img = (device ? (b.image || {})[device] : b.image) || { src:'', alt:'', title:'' };
+  const has = !!(img.src || '').trim();
+  const pick = () => cibSetImage(i, device, { src: CIB_LIBRARY[(CIB_LIBRARY.indexOf(img.src) + 1) % CIB_LIBRARY.length] });
+  const url = kText(urlLabel || 'Image URL', img.src || '', v => cibSetImage(i, device, { src:v }), { dense:true });
+  return h('div', { class:'bb-artwork' }, h('div', { class:'image-field image-field--upload' },
+    h('div', { class:'image-field__body' + (has ? '' : ' image-field__body--empty') },
+      has
+        ? h('div', { class:'image-field__media' },
+            h('button', { type:'button', class:'image-field__preview image-field__preview--upload', style:{ width:'133px', height:'100px' }, 'aria-label':'Replace image', onClick:pick },
+              h('img', { src:cibShown(img.src), alt:img.alt || '' }),
+              h('span', { class:'image-field__hover' }, icon('upload', { fontSize:'18px' }), h('span', {}, 'Replace'))),
+            h('button', { type:'button', class:'image-field__remove', onClick: () => cibSetImage(i, device, { src:'' }) }, icon('delete', { fontSize:'16px' }), 'Remove image'))
+        : h('button', { type:'button', class:'image-field__stage', 'aria-label':'Choose image', onClick:pick },
+            h('span', { class:'image-field__drop' }, h('b', {}, 'Choose image'), h('span', {}, CIB_UPLOAD_RULES))),
+      h('div', { class:'image-field__fields' }, url,
+        has ? h('div', { class:'image-field__meta' },
+          kText('Alt', img.alt || '', v => cibSetImage(i, device, { alt:v }), { dense:true }),
+          kText('Title', img.title || '', v => cibSetImage(i, device, { title:v }), { dense:true })) : null))));
+}
+function cibArtworkTab(s, card, i, kind) {
+  const b = card.banner;
+  const only = cibOnly(card);
+  const perDevice = cibPerDevice(b);
+  const first = perDevice ? (only || 'mobile') : undefined;
+  const both = perDevice && !only;
+  const media = kind === 'video' ? 'Video' : 'Artwork';
+  const video = b.video || { mobile:'', desktop:'' };
+  const setVideo = patch => cibSet(i, { video: { ...video, ...patch } });
+  const videoField = d => kText(perDevice ? 'Video URL' : `${CIB_DEVICE_NAME[d]} video URL`, video[d] || '', v => setVideo({ [d]:v }), { dense:true, placeholder:'https://…/hero.mp4' });
+  const split = video.mobile && video.desktop && video.mobile !== video.desktop;
+  return [
+    kGroup(both ? [kDevice('mobile'), media] : media, null,
+      cibArtworkField(card, i, first, kind === 'video' ? 'Poster image' : undefined),
+      kind === 'video' && !perDevice
+        ? (split ? CIB_DEVICES.filter(d => !only || d === only).map(videoField)
+          : kText('Video URL', video.mobile || '', v => setVideo({ mobile:v, desktop:v }), { dense:true, placeholder:'https://…/hero.mp4' }))
+        : null,
+      kind === 'video' && perDevice ? videoField(first) : null),
+    only ? null : kGroup(both ? [kDevice('desktop'), media] : null, null,
+      kToggle(`Use another ${media.toLowerCase()} for Desktop`,
+        perDevice ? 'Leave one empty and the banner is hidden on that device.' : `Desktop uses the same ${media.toLowerCase()} as Mobile.`,
+        perDevice, on => cibSetArtDirection(i, on)),
+      both ? cibArtworkField(card, i, 'desktop', kind === 'video' ? 'Poster image' : undefined) : null,
+      both && kind === 'video' ? videoField('desktop') : null),
+    kind === 'video' ? kGroup('Video player settings', null,
+      ...CIB_VIDEO_SWITCHES.map(([key, label, hint]) => kToggle(label, hint, !!(b.videoConfig || {})[key],
+        on => cibSet(i, { videoConfig: { ...(b.videoConfig || {}), [key]:on } })))) : null,
+  ];
+}
+function cibPinsTab(s, card, i) {
+  const pins = card.banner.products || [];
+  return [kGroup('Products', null,
+    pins.length ? h('div', { class:'cib-pin-list' }, ...pins.map((p, n) => h('div', { class:'cib-pin-row' },
+      h('span', { class:'cib-pin-num' }, String(n + 1)), h('span', { class:'cib-pin-sku' }, p.sku),
+      h('span', { class:'cib-pin-where' }, CIB_DEVICES.filter(d => p[d]).map(d => CIB_DEVICE_NAME[d]).join(' & ') || 'Not placed'))))
+      : h('p', { class:'bb-gap' }, 'No products tagged yet.'),
+    h('div', { class:'bb-button' }, h('button', { type:'button', class:'bb-layer__add', onClick: () => hsOpen(0, 'cib', i) },
+      icon('sell', { fontSize:'16px' }), pins.length ? 'Edit product pins' : 'Tag products')))];
+}
+function cibPositionGrid(position, imageUrl, overlayOnly, onPick) {
+  const label = p => { const l = CIB_POS_LABELS[p] || p; return overlayOnly ? l.replace(' (on image)', '') : l; };
+  const cell = (p, arrows) => h('button', { type:'button', class:'bb-pos__cell', 'aria-pressed':String(position === p), 'aria-label':label(p), title:label(p), onClick: () => onPick(p) }, arrows[p] || '');
+  const face = h('div', { class:'bb-pos__image', style: imageUrl ? { backgroundImage:`url("${cibShown(imageUrl)}")` } : {} }, ...CIB_OVERLAY.map(p => cell(p, CIB_OVERLAY_ARROWS)));
+  if (overlayOnly) return h('div', { class:'bb-pos bb-pos--overlay-only' }, face);
+  return h('div', { class:'bb-pos' }, h('div', { class:'bb-pos__grid' },
+    h('span', {}), ...CIB_PLACE.top.map(p => cell(p, CIB_PLACE_ARROWS)), h('span', {}),
+    ...CIB_PLACE.left.map((p, n) => h('div', { class:'bb-pos__side', style:{ gridRow:String(n + 2), gridColumn:'1' }}, cell(p, CIB_PLACE_ARROWS))),
+    face,
+    ...CIB_PLACE.right.map((p, n) => h('div', { class:'bb-pos__side', style:{ gridRow:String(n + 2), gridColumn:'5' }}, cell(p, CIB_PLACE_ARROWS))),
+    h('span', {}), ...CIB_PLACE.bottom.map(p => cell(p, CIB_PLACE_ARROWS)), h('span', {})));
+}
+function cibTextDisplay(card, i, desktop, textOnly, overlayOnly) {
+  const lt = card.banner.liveText;
+  const d = desktop ? { ...lt, ...(lt.desktop || {}) } : lt;
+  const set = patch => cibSetText(i, patch, desktop);
+  return [
+    textOnly
+      ? h('div', { class:'color-pair' },
+          h('div', { class:'color-pair__left' }, h('div', { class:'color-pair__meta' }, h('span', { class:'color-pair__name' }, 'Colors'))),
+          h('div', { class:'color-pair__colors' },
+            kColor('Background', d.backgroundColor || '', v => set({ backgroundColor:v })),
+            kColor('Text', d.liveTextColor || '', v => set({ liveTextColor:v }))))
+      : h('div', { class:'bb-color-row' }, kColor('Text color', d.liveTextColor || '', v => set({ liveTextColor:v }))),
+    h('div', { class:'bb-place' },
+      h('div', { class:'bb-place__grid' }, h('span', { class:'bb-place__label' }, 'Position'),
+        cibPositionGrid(d.position, textOnly ? '' : cibSrc(card.banner, desktop ? 'desktop' : 'mobile'), textOnly || overlayOnly,
+          p => set({ position:p, display: CIB_OVERLAY.includes(p) ? 'overlay' : 'placement' }))),
+      h('div', { class:'bb-place__pad' },
+        kStep('Padding block', d.contentPaddingBlock || 'none', CIB_PADDING, v => set({ contentPaddingBlock:v })),
+        kStep('Padding inline', d.contentPaddingInline || 'none', CIB_PADDING, v => set({ contentPaddingInline:v })))),
+  ];
+}
+function cibTextTab(s, card, i, kind) {
+  const b = card.banner;
+  const lt = b.liveText;
+  const textOnly = kind === 'text';
+  const overlayOnly = kind === 'hotspot';
+  const only = cibOnly(card);
+  const sw = textOnly ? null : kToggle('Show live text', 'Live text over or beside the artwork.', !!lt,
+    on => cibSet(i, on ? { liveText: lt || (card.stash || {}).liveText || cibDefaultLiveText(), liveTextEnabled:true } : { liveText:undefined, liveTextEnabled:false }));
+  if (!lt) return [kGroup(null, null, sw || h('div', { class:'bb-button' },
+    h('button', { type:'button', class:'bb-layer__add', onClick: () => cibSet(i, { liveText: cibDefaultLiveText() }) }, icon('add', { fontSize:'16px' }), 'Add live text')))];
+  const lines = lt.content || [];
+  const setLines = next => cibSetText(i, { content:next });
+  const typo = CIB_TYPO.map(v => [v, v.replace(/([a-z])(\d)/, '$1 $2').replace(/^./, c => c.toUpperCase())]);
+  const desktopOn = !!lt.desktop;
+  const both = !only;
+  const btn = lt.button;
+  const iconBtn = (ico, label, onClick, disabled) => h('button', { type:'button', class:'setting-list__icon-btn', 'aria-label':label, disabled: disabled ? 'disabled' : false, onClick }, icon(ico, { fontSize:'18px', class:'setting-list__icon' }));
+  return [
+    sw ? kGroup(null, null, sw) : null,
+    kGroup('Text lines', null, h('div', { class:'setting-list' },
+      lines.length ? h('div', { class:'setting-list__header' },
+        h('div', { class:'setting-list__header-spacer', 'aria-hidden':'true' }),
+        h('div', { class:'setting-list__item-body' }, h('div', { class:'bb-line' }, h('span', {}, 'Text'), h('span', {}, 'Typography'))),
+        h('div', { class:'setting-list__item-controls setting-list__controls--ghost', 'aria-hidden':'true' }, iconBtn('arrow_upward'), iconBtn('arrow_downward'), iconBtn('delete'))) : null,
+      ...lines.map((line, n) => h('div', { class:'setting-list__item setting-list__item--inline' },
+        h('div', { class:'setting-list__num' }, String(n + 1)),
+        h('div', { class:'setting-list__item-body' }, h('div', { class:'bb-line' },
+          kText('', line.text, v => setLines(lines.map((l, k) => k === n ? { ...l, text:v } : l)), { dense:true, placeholder:'Enter text…' }),
+          kChoice('', line.variant, typo, v => setLines(lines.map((l, k) => k === n ? { ...l, variant:v } : l)), { menu:true }))),
+        h('div', { class:'setting-list__item-controls' },
+          iconBtn('arrow_upward', 'Move up', () => { const a = [...lines]; [a[n - 1], a[n]] = [a[n], a[n - 1]]; setLines(a); }, n === 0),
+          iconBtn('arrow_downward', 'Move down', () => { const a = [...lines]; [a[n + 1], a[n]] = [a[n], a[n + 1]]; setLines(a); }, n === lines.length - 1),
+          iconBtn('delete', 'Delete', () => setLines(lines.filter((_, k) => k !== n)))))),
+      h('button', { type:'button', class:'setting-list__add', onClick: () => setLines([...lines, { id: String(Date.now()), text:'', variant:'text1' }]) },
+        icon('add', { fontSize:'18px', class:'setting-list__add-icon' }), 'Add line'))),
+    kGroup('Button', null, btn
+      ? h('div', { class:'bb-button' },
+          h('div', { class:'bb-line bb-line--button bb-line--head' }, h('span', {}, 'Label'), h('span', {}, 'Style'), h('span', {}, 'Icon'), h('span', {})),
+          h('div', { class:'bb-line bb-line--button' },
+            kText('', btn.text || '', v => cibSetText(i, { button: { ...btn, text:v } }), { dense:true, placeholder:'Shop now' }),
+            kChoice('', btn.buttonVariant || 'primary', CIB_BTN_VARIANTS, v => cibSetText(i, { button: { ...btn, buttonVariant:v } }), { menu:true }),
+            kChoice('', btn.buttonIcon || 'none', CIB_BTN_ICONS, v => cibSetText(i, { button: { ...btn, buttonIcon:v } }), { menu:true }),
+            iconBtn('delete', 'Remove button', () => cibSetText(i, { button:undefined }))))
+      : h('div', { class:'bb-button' }, h('button', { type:'button', class:'bb-layer__add', onClick: () => cibSetText(i, { button: { text:'', buttonVariant:'primary', buttonIcon:'none' } }) },
+          icon('add', { fontSize:'16px' }), 'Add button'))),
+    (both || !(only === 'desktop' && desktopOn))
+      ? kGroup(both && desktopOn ? [kDevice('mobile'), 'Text colors & position'] : 'Text colors & position', null, ...cibTextDisplay(card, i, false, textOnly, overlayOnly))
+      : null,
+    both || (desktopOn && only !== 'mobile')
+      ? kGroup(desktopOn && only !== 'mobile' ? (both ? [kDevice('desktop'), 'Text colors & position'] : 'Text colors & position') : null, null,
+          both ? kToggle('Set different settings on Desktop',
+            desktopOn ? 'The lines and the button stay shared — only the display differs.' : 'Desktop inherits the display settings from Mobile.',
+            desktopOn, on => cibSetText(i, { desktop: on ? { display:lt.display, position:lt.position, liveTextColor:lt.liveTextColor, backgroundColor:lt.backgroundColor,
+              contentPaddingBlock:lt.contentPaddingBlock, contentPaddingInline:lt.contentPaddingInline } : undefined })) : null,
+          desktopOn && only !== 'mobile' ? cibTextDisplay(card, i, true, textOnly, overlayOnly) : null)
+      : null,
+  ];
+}
+function cibLinkTab(s, card, i, kind) {
+  const b = card.banner;
+  const split = s.cib.klaviyoSplit != null ? s.cib.klaviyoSplit : (b.klaviyoDesktopFormId || '') !== (b.klaviyoMobileFormId || '');
+  return [kGroup(null, null,
+    kChoice('On tap', b.linkType || 'url', CIB_LINK_TYPES, v => cibSet(i, { linkType:v }),
+      { segmented:true, hint: kind === 'hotspot' ? 'On shoppable banners only the CTA button opens it.' : undefined }),
+    b.linkType === 'klaviyo' && !split ? kText('Klaviyo form ID', b.klaviyoMobileFormId || '', v => cibSet(i, { klaviyoMobileFormId:v, klaviyoDesktopFormId:v }), { placeholder:'XXXXXX' }) : null,
+    b.linkType === 'klaviyo' && split ? kDeviceTable(card, [{ label:'Klaviyo form ID', cell: d =>
+      kText('Klaviyo form ID', (d === 'mobile' ? b.klaviyoMobileFormId : b.klaviyoDesktopFormId) || '', v => cibSet(i, d === 'mobile' ? { klaviyoMobileFormId:v } : { klaviyoDesktopFormId:v }), { dense:true, placeholder:'XXXXXX' }) }]) : null,
+    b.linkType === 'klaviyo' && !cibOnly(card) ? kToggle('Use a different form on Desktop', null, split, on => {
+      setCib({ klaviyoSplit:on }); if (!on) cibSet(i, { klaviyoDesktopFormId: b.klaviyoMobileFormId || '' }); }) : null,
+    b.linkType !== 'klaviyo' ? kUrl('Link', b.link || '', v => cibSet(i, { link:v }), '/collections/…') : null)];
+}
+function cibInspector(s, card, i) {
+  const ed = s.cib;
+  if (ed.sel === 'place') {
+    return h('aside', { class:'bb-inspector', 'aria-label':'Grid placement' },
+      h('header', { class:'bb-inspector__head' }, h('span', { class:'bb-inspector__name' }, 'Grid placement')),
+      ...cibPlaceForm(s, card, i));
+  }
+  const b = card.banner;
+  const kind = cibKind(b);
+  const tab = cibResolveTab(kind, ed.tab);
+  const gaps = cibGaps(b);
+  const body = tab === 'artwork' ? cibArtworkTab(s, card, i, kind)
+    : tab === 'pins' ? cibPinsTab(s, card, i)
+    : tab === 'text' ? cibTextTab(s, card, i, kind)
+    : cibLinkTab(s, card, i, kind);
+  return h('aside', { class:'bb-inspector', 'aria-label':'Banner settings' },
+    h('header', { class:'bb-inspector__head' }, h('span', { class:'bb-inspector__name' }, 'Banner')),
+    gaps.length ? h('div', { class:'bb-gaps' }, ...gaps.map(g => h('p', { class:'bb-gap' }, g))) : null,
+    kGroup('This banner is', null, cibKindField(card, i)),
+    cibTabs(s, kind, tab, (b.products || []).length),
+    ...body);
+}
+function cibDialog(s) {
+  if (!s.cib || s.componentTitle !== CATEGORY_IMAGES || s.ci_version !== '3') return null;
+  const i = s.cib.card;
+  const card = s.ci_cards[i];
+  if (!card) return null;
+  const variant = (s.variants || []).find(v => v.id === s.selectedVariantId);
+  return h('div', { class:'cib-dialog', role:'dialog', 'aria-label':'Category image editor' },
+    h('div', { class:'billboard-dialog__head' },
+      h('button', { type:'button', class:'billboard-dialog__close', 'aria-label':'Close editor', onClick:cibClose }, '✕'),
+      h('span', { class:'billboard-dialog__title' }, 'Category Images',
+        h('span', {}, ` · ${variant ? variant.name + ' · ' : ''}Category image ${i + 1}`)),
+      h('span', { class:'billboard-dialog__actions' },
+        h('button', { type:'button', class:'billboard-dialog__button billboard-dialog__button--primary', onClick:cibClose }, 'SAVE'))),
+    h('div', { class:'bb-editor' }, cibRail(s, card, i), cibStage(s, card, i), cibInspector(s, card, i)));
+}
+
+// ── on the page: one summary per category image, as the banner host shows it ─
+// A banner with nothing in it yet (no artwork, video, copy or pins) is a fresh
+// card: it offers Add banner and no preview, the way the host says "No slides yet".
+function cibIsEmpty(b) {
+  return !cibHasArt(b) && !cibHasVideo(b) && !b.liveText && !(b.products || []).length;
+}
+function ciBannerCard(s, card, i, removable) {
+  const only = cibOnly(card);
+  const devices = only ? [only] : CIB_DEVICES;
+  const kind = cibKind(card.banner);
+  const empty = cibIsEmpty(card.banner);
+  const title = empty ? 'Banner' : CIB_KIND_NAME[kind] + (only ? ` · ${only} only` : '');
+  return h('div', { class:'hero-slide ci-card' + (card.open ? ' open' : '') },
+    h('div', { class:'hero-slide-head', onClick: () => cibSetCard(i, c => ({ open: !c.open })) },
+      h('div', { class:'tb', style:{ width:'28px', height:'28px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', color:'rgba(0,0,0,0.54)' }},
+        icon(card.open ? 'expand_less' : 'expand_more', { fontSize:'20px' })),
+      h('div', { class:'hero-slide-name' }, 'Category image ' + (i + 1)),
+      h('div', { style:{ marginLeft:'auto', fontSize:'13px', color:'var(--mui-palette-text-secondary)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }},
+        empty ? 'Not set up yet' : cibPlaceSummary(card)),
+      removable ? h('div', { class:'tb', title:'Remove Category image #' + (i + 1), onClick: e => { e.stopPropagation(); setState(p => ({ ci_cards: p.ci_cards.filter((_, j) => j !== i) })); },
+        style:{ width:'30px', height:'30px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', cursor:'pointer', color:'rgba(0,0,0,0.45)' }},
+        icon('close', { fontSize:'18px' })) : null),
+    !card.open ? null : h('div', { class:'hero-slide-body' },
+      h('div', { class:'billboard-summary' },
+        h('div', { class:'billboard-summary__head' },
+          h('span', { class:'billboard-summary__title' }, title),
+          h('button', { type:'button', class:'billboard-summary__edit', onClick: () => cibOpen(i) }, empty ? 'Add banner' : 'Edit')),
+        empty
+          ? h('p', { class:'billboard-summary__none' }, 'No banner yet.')
+          : h('div', { class:'cib-summary-views' + (devices.length > 1 ? ' split' : '') },
+              ...devices.map(d => cibGridView(card, d, { small:true, label: kDevice(d) }))))));
+}
+function buildCategoryBannersTemplate(s) {
+  const n = s.ci_cards.length;
+  return h('div', { class:'hero-tab' },
+    heroCard('Category Images', null,
+      h('div', { style:{ fontSize:'13px', color:'var(--mui-palette-text-secondary)', marginTop:'calc(-1 * var(--mui-spacing-1))', marginBottom:'var(--mui-spacing-2)' }},
+        'Each category image is a banner placed in the product grid.'),
+      h('div', { class:'hero-slides' }, ...s.ci_cards.map((card, i) => ciBannerCard(s, card, i, n > 1))),
+      h('div', { style:{ marginTop:'var(--mui-spacing-2)', display:'flex', alignItems:'center' }},
+        h('div', { class:'hero-btn ' + (n >= CI_MAX_CARDS ? 'is-disabled' : 'hero-btn-outline'),
+          onClick: n >= CI_MAX_CARDS ? undefined : () => setState(p => ({ ci_cards: [...p.ci_cards, ciNewBanner()] })) },
+          icon('add', { fontSize:'18px' }), 'Add Card'),
+        h('div', { style:{ marginLeft:'auto', fontSize:'14px', color:'var(--mui-palette-text-secondary)' }}, `${n} of ${CI_MAX_CARDS} cards`)
+      )
+    )
+  );
+}
+
+// A floating prototype switcher, shown only on Category Images, flips between
+// the two ways of handling desktop vs mobile. It sits in the empty foot of the
+// variants panel so it never covers the editor's footer.
+function ciVersionSwitcher(s) {
+  const left = (s.secondaryCollapsed ? RAIL_W.collapsed : RAIL_W.expanded) + 28 + 16;
+  return h('div', { style:{ position:'fixed', left:`${left}px`, bottom:'40px', zIndex:'50', maxWidth:'328px', display:'flex', flexDirection:'column', gap:'6px', padding:'8px 8px 6px', background:'#212121', borderRadius:'12px', boxShadow:'0 4px 16px rgba(0,0,0,0.25)' }},
+    h('span', { style:{ padding:'0 6px', fontSize:'11px', letterSpacing:'.3px', color:'rgba(255,255,255,0.6)' }}, 'Prototype: desktop vs mobile'),
+    h('div', { style:{ display:'flex', flexWrap:'wrap', gap:'4px' }},
+      ...CI_VERSIONS.map(([k, label]) => {
+        const on = s.ci_version === k;
+        return h('div', { onClick:()=>setCiVersion(k), role:'button', 'aria-pressed':String(on),
+          style:{ padding:'5px 11px', borderRadius:'999px', fontSize:'12px', fontWeight:'500', cursor:'pointer', whiteSpace:'nowrap', background: on ? '#fff' : 'transparent', color: on ? 'rgba(0,0,0,0.87)' : 'rgba(255,255,255,0.85)' }},
+          `V${k} · ${label}`);
+      })
+    ),
+    h('div', { onClick:()=>setCiShowNew(!s.ci_showNew), role:'button', 'aria-pressed':String(!!s.ci_showNew),
+      style:{ display:'flex', alignItems:'center', gap:'8px', padding:'4px 6px 2px', fontSize:'12px', color:'rgba(255,255,255,0.85)', cursor:'pointer', userSelect:'none' }},
+      icon(s.ci_showNew ? 'check_box' : 'check_box_outline_blank', { fontSize:'18px' }), 'Show "New" badges')
+  );
+}
+
 function buildCategoryImagesTemplate(s) {
+  if (s.ci_version === '3') return buildCategoryBannersTemplate(s);
   const n = s.ci_cards.length;
   return h('div', { class:'hero-tab' },
     heroCard('Template', null, heroRadios(s.ci_template, CI_TEMPLATES, v=>setState({ ci_template:v }))),
@@ -2352,8 +5440,8 @@ function buildCategoryImagesTemplate(s) {
       h('div', { style:{ marginTop:'var(--mui-spacing-2)', display:'flex', alignItems:'center' }},
         h('div', { class:'hero-btn ' + (n >= CI_MAX_CARDS ? 'is-disabled' : 'hero-btn-outline'),
           onClick: n >= CI_MAX_CARDS ? undefined : ()=>setState(p=>({ ci_cards:[...p.ci_cards, ciNewCard()] })) },
-          icon('add',{fontSize:'18px'}), 'Add Category Image'),
-        h('div', { style:{ marginLeft:'auto', fontSize:'14px', color:'var(--mui-palette-text-secondary)' }}, `${n} of ${CI_MAX_CARDS} images`)
+          icon('add',{fontSize:'18px'}), 'Add Card'),
+        h('div', { style:{ marginLeft:'auto', fontSize:'14px', color:'var(--mui-palette-text-secondary)' }}, `${n} of ${CI_MAX_CARDS} cards`)
       )
     )
   );
@@ -3321,13 +6409,19 @@ function hsPaint(el, pos, st) {
 // ── draft state ──────────────────────────────────────────────────────────────
 // `target` says whose image is being edited: a hero slide (by index) or the
 // Category Images variant's single shoppable image ('ci', slide 0)
-function hsSource(s, d) { return d.target === 'ci' ? s.ci_shop : s.hero_slides[d.slide]; }
-function hsOpen(i, target = 'hero') {
-  const src = hsSource(state, { target, slide:i });
+function hsSource(s, d) {
+  if (d.target === 'ci') return s.ci_shop;
+  if (d.target === 'cib') return s.ci_cards[d.card] && s.ci_cards[d.card].banner;
+  return s.hero_slides[d.slide];
+}
+// `card` is the V3 Category Images card that holds the shoppable slide
+function hsOpen(i, target = 'hero', card = null) {
+  const src = hsSource(state, { target, slide:i, card });
   setState({ hs: {
     slide: i,
+    card,
     target,
-    device: target === 'hero' && heroDesktopHidden(state) ? 'mobile' : 'desktop',
+    device: (target === 'hero' && heroDesktopHidden(state)) || (target === 'cib' && ciShownOn(state.ci_cards[card]) === 'mobile') ? 'mobile' : 'desktop',
     entries: JSON.parse(JSON.stringify(src.products)),
     styles: JSON.parse(JSON.stringify(src.pinStyle || hsPinStyleDefaults())),
     open: null,     // selected product: its row and pin are highlighted
@@ -3343,6 +6437,12 @@ function hsSave() {
     syncHash(false);
     return;
   }
+  if (d.target === 'cib') {
+    setState({ hs:null });
+    cibSet(d.card, { products:d.entries, pinStyle:d.styles });
+    syncHash(false);
+    return;
+  }
   setHero(p => ({ hs:null, hero_slides: p.hero_slides.map((sl, j) => j === d.slide ? { ...sl, products:d.entries, pinStyle:d.styles } : sl) }));
   syncHash(false);
 }
@@ -3351,7 +6451,13 @@ function hsPlacedOn(d, device) { return d.entries.filter(e => e[device]).length;
 // a mobile-only banner has nowhere to put desktop pins
 function hsDevices(s, d) {
   const mobile = ['mobile','Mobile','phone_iphone'];
-  return d.target === 'hero' && heroDesktopHidden(s) ? [mobile] : [['desktop','Desktop','desktop_windows'], mobile];
+  const desktop = ['desktop','Desktop','desktop_windows'];
+  if (d.target === 'cib') {
+    // a category image hidden on one screen has no pins to place there
+    const shown = ciShownOn(s.ci_cards[d.card]);
+    return shown === 'mobile' ? [mobile] : shown === 'desktop' ? [desktop] : [desktop, mobile];
+  }
+  return d.target === 'hero' && heroDesktopHidden(s) ? [mobile] : [desktop, mobile];
 }
 
 function hsAddSku(raw) {
