@@ -3136,6 +3136,8 @@
 }
 
   /* ── Category Images V3: the banner editor's dialog and its previews ── */
+  /* the Banners port stacks device-table labels in a column; here the title sits left with its info tip beside it */
+  .cib-dialog .bb-devices__label { flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 4px; }
   .cib-dialog { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #fff;
     --mui-palette-background-light: #f6f6f8; --mui-palette-background-paper: #fff; --mui-palette-divider: rgba(0,0,0,0.12);
     --mui-palette-secondary-background: #f2f2f5; --mui-palette-error-background: #fdecea; --mui-palette-warning-background: #fff4e5;
@@ -5467,7 +5469,13 @@ function cibPlaceForm(s, card, i) {
       cell: d => mb(d) ? none()
         : card[d].slots === '1' ? off('Alignment', '—')
         : kChoice('Alignment', card[d].align, CIB_ALIGN, v => cibSetPlace(i, d, { align:v }), { segmented:true }) },
-  ];
+  // desktop-only rows follow desktop's size: Position for 1 slot, Alignment for 2 slots or 2×2
+  ].filter(r => {
+    const dt = cibOnly(card) !== 'mobile';
+    if (r.label === 'Position') return dt && card.desktop.slots === '1';
+    if (r.label === 'Alignment') return dt && card.desktop.slots !== '1';
+    return true;
+  });
   return [
     kGroup(null, null, kChoice('Show on devices', ciShownOn(card), CIB_SHOW_ON, v => cibSetCard(i, () => ({ devices:v })), { segmented:true })),
     kGroup(null, null, kDeviceTable(card, rows, 'Placement in the product grid')),
