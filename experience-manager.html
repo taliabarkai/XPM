@@ -5054,6 +5054,10 @@ const CIB_DEVICE_WIDTH = { mobile:390, desktop:1600 };
 const CIB_GRID_COLS = { mobile:2, desktop:4 };
 const CIB_SHOW_ON = [['both','Mobile & Desktop'], ['mobile','Mobile only'], ['desktop','Desktop only']];
 const CIB_SLOTS = [['1','1 slot'], ['2','2 slots'], ['4','2×2']];
+// mobile's grid has 2 columns: 2 slots is already full width and can take any
+// height, so 2×2 is desktop only, and every mobile image is placed by row
+const CIB_SLOTS_MB = [['1','1 slot'], ['2','2 slots']];
+const cibSlotsOf = (p, device) => device === 'mobile' && p.slots === '4' ? '2' : p.slots;
 const CIB_ALIGN = [['left','Left'], ['center','Center'], ['right','Right']];
 const CIB_KINDS = [['image','Image','One image, or one per device'], ['video','Video','Plays over the image'],
   ['text','Text only','Copy on a color, no artwork'], ['hotspot','Shoppable','Image with product pins']];
@@ -5153,6 +5157,7 @@ function cibGaps(b) {
 
 // "Mobile: Row 4 · 2 slots → Desktop: Position 9", like the rail's display summary
 function cibPlaceText(p, device) {
+  if (device === 'mobile') return 'Row ' + (p.row || '–') + ' · ' + (cibSlotsOf(p, device) === '1' ? '1 slot' : '2 slots');
   if (p.slots === '1') return 'Position ' + (p.position || '–');
   const size = p.slots === '4' ? '2×2' : '2 slots';
   return 'Row ' + (p.row || '–') + ' · ' + size + (device === 'desktop' ? ' · ' + (CIB_ALIGN.find(([k]) => k === p.align) || CIB_ALIGN[0])[1] : '');
@@ -5362,6 +5367,7 @@ function cibOverlayAlign(pos) {
 // where the banner lands in the product grid: [rowStart, colStart, rowSpan, colSpan]
 function cibCells(p, device) {
   const cols = CIB_GRID_COLS[device];
+  if (device === 'mobile') return [Math.max(1, parseInt(p.row, 10) || 1), 1, 1, cibSlotsOf(p, device) === '1' ? 1 : 2];
   if (p.slots === '1') {
     const n = Math.max(1, parseInt(p.position, 10) || 1) - 1;
     return [Math.floor(n / cols) + 1, (n % cols) + 1, 1, 1];
@@ -5446,17 +5452,20 @@ function cibPlaceForm(s, card, i) {
   const posOpts = Array.from({ length:48 }, (_, n) => [String(n + 1), String(n + 1)]);
   const rowOpts = Array.from({ length:12 }, (_, n) => [String(n + 1), String(n + 1)]);
   const off = (label, text) => kStep(label, text, [], () => {}, true);
+  const none = () => h('span', { class:'cib-cell-none', 'aria-hidden':'true' });   // a setting this device doesn't have
+  const mb = d => d === 'mobile';
   const rows = [
-    { label:'Product slots', cell: d => kChoice('Product slots', card[d].slots, CIB_SLOTS, v => cibSetPlace(i, d, { slots:v,
+    { label:'Product slots', cell: d => kChoice('Product slots', cibSlotsOf(card[d], d), mb(d) ? CIB_SLOTS_MB : CIB_SLOTS, v => cibSetPlace(i, d, { slots:v,
       // a new size starts somewhere: row 1 or position 1 until it's set
-      ...(v === '1' ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) },
-    { label:'Position', hint:'The product position a 1-slot image takes in the grid.',
-      cell: d => card[d].slots === '1' ? kStep('Position', card[d].position || '', posOpts, v => cibSetPlace(i, d, { position:v })) : off('Position', '—') },
-    { label:'Row', hint:'The row a 2-slot or 2×2 image starts on.',
-      cell: d => card[d].slots !== '1' ? kStep('Row', card[d].row || '', rowOpts, v => cibSetPlace(i, d, { row:v })) : off('Row', '—') },
-    { label:'Alignment', hint:'Mobile has 2 columns, so 2 slots and 2×2 already fill the row.',
-      cell: d => card[d].slots === '1' ? off('Alignment', '—')
-        : d === 'mobile' ? off('Alignment', 'Full width')
+      ...(v === '1' && !mb(d) ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) },
+    { label:'Position', hint:'Desktop only: the product position a 1-slot image takes in the grid.',
+      cell: d => mb(d) ? none()
+        : card[d].slots === '1' ? kStep('Position', card[d].position || '', posOpts, v => cibSetPlace(i, d, { position:v })) : off('Position', '—') },
+    { label:'Row', hint:'The row the image starts on. On mobile every image is placed by row; on desktop, 2 slots and 2×2 are.',
+      cell: d => mb(d) || card[d].slots !== '1' ? kStep('Row', card[d].row || '', rowOpts, v => cibSetPlace(i, d, { row:v })) : off('Row', '—') },
+    { label:'Alignment', hint:'Desktop only: where a 2-slot or 2×2 image sits in the 4-column row. On mobile, 2 slots already fill the row.',
+      cell: d => mb(d) ? none()
+        : card[d].slots === '1' ? off('Alignment', '—')
         : kChoice('Alignment', card[d].align, CIB_ALIGN, v => cibSetPlace(i, d, { align:v }), { segmented:true }) },
   ];
   return [
