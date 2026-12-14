@@ -5366,10 +5366,14 @@ function cibCopy(b, device, scale = 1) {
   const lines = (lt.content || []).filter(l => l.text);
   const btn = lt.button && lt.button.text ? lt.button : null;
   if (!lines.length && !btn) return null;
-  return h('div', { class:'cib-copy', style:{ color:d.liveTextColor || '#000', background:d.backgroundColor || 'transparent',
+  const vOf = l => (device === 'desktop' && l.desktopVariant) || l.variant;
+  const isLink = btn && (btn.buttonVariant === 'link' || btn.buttonVariant === 'button-link');
+  return h('div', { class:'cib-copy', style:{ color:lt.liveTextColor || '#000', background:lt.backgroundColor || 'transparent',
+      gap:`${(CIB_GAP_PX[d.lineSpacing || 'spacing-xxs'] || 0) * scale}px`, maxWidth:`${d.maxWidth || 100}%`,
       padding:`${CIB_PAD_PX[d.contentPaddingBlock] * scale}px ${CIB_PAD_PX[d.contentPaddingInline] * scale}px` }},
-    ...lines.map(l => h('div', { style:{ fontSize:`${CIB_TYPE_PX(l.variant) * scale}px`, fontWeight: /^headline/.test(l.variant) ? '500' : '400', lineHeight:'1.2' }}, l.text)),
-    btn ? h('span', { class:'cib-copy-btn' + (btn.buttonVariant === 'link' || btn.buttonVariant === 'button-link' ? ' link' : ''), style:{ fontSize:`${11 * scale}px` }},
+    ...lines.map(l => h('div', { style:{ fontSize:`${CIB_TYPE_PX(vOf(l)) * scale}px`, fontWeight: /^headline/.test(vOf(l)) ? '500' : '400', lineHeight:'1.2' }}, l.text)),
+    btn ? h('span', { class:'cib-copy-btn' + (isLink ? ' link' : ''), style:{ fontSize:`${11 * scale}px`,
+        ...(btn.customColors ? { color: btn.buttonTextColor || null, background: !isLink && btn.buttonBackgroundColor ? btn.buttonBackgroundColor : null } : {}) }},
       btn.text, btn.buttonIcon === 'arrow' ? ' →' : '') : null);
 }
 // the banner's face: artwork with its copy over it or beside it
@@ -5618,27 +5622,34 @@ function cibPositionGrid(position, imageUrl, overlayOnly, onPick) {
     ...CIB_PLACE.right.map((p, n) => h('div', { class:'bb-pos__side', style:{ gridRow:String(n + 2), gridColumn:'5' }}, cell(p, CIB_PLACE_ARROWS))),
     h('span', {}), ...CIB_PLACE.bottom.map(p => cell(p, CIB_PLACE_ARROWS)), h('span', {})));
 }
+// Live text follows the billboard editor's newer layer (liveTextLayerV2 on
+// develop, behind its feature flag): lines reorder by a drag handle and can take
+// a Desktop typography, colors have their own group, and position & spacing
+// adds line spacing and max width.
+const CIB_LINE_SPACING = [['none','0px'], ['spacing-xxxs','4px'], ['spacing-xxs','8px'], ['spacing-xs','12px'], ['spacing-sm','16px'], ['spacing-md','24px'],
+  ['spacing-lg','32px'], ['spacing-xl','40px'], ['spacing-xxl','60px'], ['spacing-xxxl','72px']];
+const CIB_GAP_PX = Object.fromEntries(CIB_LINE_SPACING.map(([k, l]) => [k, parseInt(l, 10) || 0]));
+const CIB_MAX_WIDTH = [20, 30, 40, 50, 60, 70, 80, 90, 100].map(w => [String(w), w === 100 ? 'Full' : w + '%']);
+const cibColorPair = (background, text, onBackground, onText) => h('div', { class:'color-pair' },
+  h('div', { class:'color-pair__left' }, h('div', { class:'color-pair__meta' }, h('span', { class:'color-pair__name' }, 'Colors'))),
+  h('div', { class:'color-pair__colors' }, kColor('Background', background || '', onBackground), kColor('Text', text || '', onText)));
 function cibTextDisplay(card, i, desktop, textOnly, overlayOnly) {
   const lt = card.banner.liveText;
   const d = desktop ? { ...lt, ...(lt.desktop || {}) } : lt;
   const set = patch => cibSetText(i, patch, desktop);
   return [
-    textOnly
-      ? h('div', { class:'color-pair' },
-          h('div', { class:'color-pair__left' }, h('div', { class:'color-pair__meta' }, h('span', { class:'color-pair__name' }, 'Colors'))),
-          h('div', { class:'color-pair__colors' },
-            kColor('Background', d.backgroundColor || '', v => set({ backgroundColor:v })),
-            kColor('Text', d.liveTextColor || '', v => set({ liveTextColor:v }))))
-      : h('div', { class:'bb-color-row' }, kColor('Text color', d.liveTextColor || '', v => set({ liveTextColor:v }))),
     h('div', { class:'bb-place' },
       h('div', { class:'bb-place__grid' }, h('span', { class:'bb-place__label' }, 'Position'),
         cibPositionGrid(d.position, textOnly ? '' : cibSrc(card.banner, desktop ? 'desktop' : 'mobile'), textOnly || overlayOnly,
           p => set({ position:p, display: CIB_OVERLAY.includes(p) ? 'overlay' : 'placement' }))),
       h('div', { class:'bb-place__pad' },
         kStep('Padding block', d.contentPaddingBlock || 'none', CIB_PADDING, v => set({ contentPaddingBlock:v })),
-        kStep('Padding inline', d.contentPaddingInline || 'none', CIB_PADDING, v => set({ contentPaddingInline:v })))),
+        kStep('Padding inline', d.contentPaddingInline || 'none', CIB_PADDING, v => set({ contentPaddingInline:v })),
+        kStep('Line spacing', d.lineSpacing || 'spacing-xxs', CIB_LINE_SPACING, v => set({ lineSpacing:v })),
+        kStep('Max width', String(d.maxWidth || 100), CIB_MAX_WIDTH, v => set({ maxWidth:Number(v) })))),
   ];
 }
+let _cibDragLine = -1;
 function cibTextTab(s, card, i, kind) {
   const b = card.banner;
   const lt = b.liveText;
@@ -5651,48 +5662,75 @@ function cibTextTab(s, card, i, kind) {
     h('button', { type:'button', class:'bb-layer__add', onClick: () => cibSet(i, { liveText: cibDefaultLiveText() }) }, icon('add', { fontSize:'16px' }), 'Add live text')))];
   const lines = lt.content || [];
   const setLines = next => cibSetText(i, { content:next });
+  const patchLine = (n, patch) => setLines(lines.map((l, k) => k === n ? { ...l, ...patch } : l));
+  const move = (from, to) => { if (to < 0 || to >= lines.length || from === to) return; const a = [...lines]; a.splice(to, 0, a.splice(from, 1)[0]); setLines(a); };
   const typo = CIB_TYPO.map(v => [v, v.replace(/([a-z])(\d)/, '$1 $2').replace(/^./, c => c.toUpperCase())]);
+  const dtTypo = lines.some(l => l.desktopVariant);
+  const lineCls = 'setting-list__item-body bb-line' + (dtTypo ? ' bb-line--devices' : '');
   const desktopOn = !!lt.desktop;
   const both = !only;
   const btn = lt.button;
+  const setBtn = patch => cibSetText(i, { button: { ...btn, ...patch } });
+  const linkStyle = btn && (btn.buttonVariant === 'link' || btn.buttonVariant === 'button-link');
   const iconBtn = (ico, label, onClick, disabled) => h('button', { type:'button', class:'setting-list__icon-btn', 'aria-label':label, disabled: disabled ? 'disabled' : false, onClick }, icon(ico, { fontSize:'18px', class:'setting-list__icon' }));
   return [
     sw ? kGroup(null, null, sw) : null,
-    kGroup('Text lines', null, h('div', { class:'setting-list' },
+    kGroup('Text lines', null, h('div', { class:'setting-list bb-lines' },
       lines.length ? h('div', { class:'setting-list__header' },
-        h('div', { class:'setting-list__header-spacer', 'aria-hidden':'true' }),
-        h('div', { class:'setting-list__item-body' }, h('div', { class:'bb-line' }, h('span', {}, 'Text'), h('span', {}, 'Typography'))),
-        h('div', { class:'setting-list__item-controls setting-list__controls--ghost', 'aria-hidden':'true' }, iconBtn('arrow_upward'), iconBtn('arrow_downward'), iconBtn('delete'))) : null,
-      ...lines.map((line, n) => h('div', { class:'setting-list__item setting-list__item--inline' },
-        h('div', { class:'setting-list__num' }, String(n + 1)),
-        h('div', { class:'setting-list__item-body' }, h('div', { class:'bb-line' },
-          kText('', line.text, v => setLines(lines.map((l, k) => k === n ? { ...l, text:v } : l)), { dense:true, placeholder:'Enter text…' }),
-          kChoice('', line.variant, typo, v => setLines(lines.map((l, k) => k === n ? { ...l, variant:v } : l)), { menu:true }))),
-        h('div', { class:'setting-list__item-controls' },
-          iconBtn('arrow_upward', 'Move up', () => { const a = [...lines]; [a[n - 1], a[n]] = [a[n], a[n - 1]]; setLines(a); }, n === 0),
-          iconBtn('arrow_downward', 'Move down', () => { const a = [...lines]; [a[n + 1], a[n]] = [a[n], a[n + 1]]; setLines(a); }, n === lines.length - 1),
-          iconBtn('delete', 'Delete', () => setLines(lines.filter((_, k) => k !== n)))))),
-      h('button', { type:'button', class:'setting-list__add', onClick: () => setLines([...lines, { id: String(Date.now()), text:'', variant:'text1' }]) },
-        icon('add', { fontSize:'18px', class:'setting-list__add-icon' }), 'Add line'))),
+        h('div', { class:'setting-list__header-spacer bb-lines__handle-spacer', 'aria-hidden':'true' }),
+        h('div', { class:lineCls }, h('span', {}, 'Text'),
+          ...(dtTypo ? [h('span', {}, kDevice('mobile')), h('span', {}, kDevice('desktop'))]
+            : [h('span', { style:{ whiteSpace:'nowrap' }}, 'Typography', h('span', { class:'theme-link', style:{ marginLeft:'6px', fontSize:'10.5px', fontWeight:'400', textTransform:'none', letterSpacing:'0', whiteSpace:'nowrap', color:'var(--mui-palette-text-secondary)' }}, 'site rules ↗'))])),
+        h('div', { class:'setting-list__item-controls setting-list__controls--ghost bb-lines__controls-spacer', 'aria-hidden':'true' }, iconBtn('delete'))) : null,
+      ...lines.map((line, n) => h('div', { class:'setting-list__item setting-list__item--inline bb-lines__row',
+          onDragover: e => { if (_cibDragLine >= 0) e.preventDefault(); },
+          onDrop: e => { e.preventDefault(); const from = _cibDragLine; _cibDragLine = -1; move(from, n); } },
+        h('button', { type:'button', class:'setting-list__icon-btn bb-lines__handle', draggable:'true',
+            'aria-label':`Move line ${n + 1}. Drag, or use the up and down arrow keys.`,
+            onDragstart: e => { _cibDragLine = n; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(n)); },
+            onDragend: () => { _cibDragLine = -1; },
+            onKeydown: e => { const to = e.key === 'ArrowUp' ? n - 1 : e.key === 'ArrowDown' ? n + 1 : -1; if (to >= 0 && to < lines.length) { e.preventDefault(); move(n, to); } } },
+          icon('drag_indicator', { fontSize:'18px', class:'setting-list__icon' })),
+        h('div', { class:lineCls },
+          kText('', line.text, v => patchLine(n, { text:v.replace(/[\r\n]+/g, ' ') }), { dense:true, placeholder:'Enter text…' }),
+          kChoice('', line.variant, typo, v => patchLine(n, { variant:v }), { menu:true }),
+          dtTypo ? kChoice('', line.desktopVariant || line.variant, typo, v => patchLine(n, { desktopVariant:v }), { menu:true }) : null),
+        h('div', { class:'setting-list__item-controls' }, iconBtn('delete', 'Delete', () => setLines(lines.filter((_, k) => k !== n)))))),
+      h('button', { type:'button', class:'setting-list__add', onClick: () => setLines([...lines, { id: String(Date.now()), text:'', variant:'text1', ...(dtTypo ? { desktopVariant:'text1' } : {}) }]) },
+        icon('add', { fontSize:'18px', class:'setting-list__add-icon' }), 'Add line'),
+      h('div', { class:'bb-lines__toggle' },
+        kToggle('Different typography on Desktop', dtTypo ? 'Each line has its own Desktop typography.' : 'Desktop uses the same typography as Mobile.', dtTypo,
+          on => setLines(lines.map(l => { const { desktopVariant, ...rest } = l; return on ? { ...rest, desktopVariant: l.variant } : rest; })), !lines.length)))),
     kGroup('Button', null, btn
       ? h('div', { class:'bb-button' },
           h('div', { class:'bb-line bb-line--button bb-line--head' }, h('span', {}, 'Label'), h('span', {}, 'Style'), h('span', {}, 'Icon'), h('span', {})),
           h('div', { class:'bb-line bb-line--button' },
-            kText('', btn.text || '', v => cibSetText(i, { button: { ...btn, text:v } }), { dense:true, placeholder:'Shop now' }),
-            kChoice('', btn.buttonVariant || 'primary', CIB_BTN_VARIANTS, v => cibSetText(i, { button: { ...btn, buttonVariant:v } }), { menu:true }),
-            kChoice('', btn.buttonIcon || 'none', CIB_BTN_ICONS, v => cibSetText(i, { button: { ...btn, buttonIcon:v } }), { menu:true }),
+            kText('', btn.text || '', v => setBtn({ text:v }), { dense:true, placeholder:'Shop now' }),
+            kChoice('', btn.buttonVariant || 'primary', CIB_BTN_VARIANTS, v => setBtn({ buttonVariant:v }), { menu:true }),
+            kChoice('', btn.buttonIcon || 'none', CIB_BTN_ICONS, v => setBtn({ buttonIcon:v }), { menu:true }),
             iconBtn('delete', 'Remove button', () => cibSetText(i, { button:undefined }))))
       : h('div', { class:'bb-button' }, h('button', { type:'button', class:'bb-layer__add', onClick: () => cibSetText(i, { button: { text:'', buttonVariant:'primary', buttonIcon:'none' } }) },
           icon('add', { fontSize:'16px' }), 'Add button'))),
+    kGroup('Colors', null,
+      h('span', { class:'bb-colors__label' }, 'Text'),
+      textOnly
+        ? cibColorPair(lt.backgroundColor, lt.liveTextColor, v => cibSetText(i, { backgroundColor:v }), v => cibSetText(i, { liveTextColor:v }))
+        : h('div', { class:'bb-color-row' }, kColor('Text color', lt.liveTextColor || '', v => cibSetText(i, { liveTextColor:v }))),
+      btn ? h('div', { class:'bb-colors__button' },
+        h('span', { class:'bb-colors__label' }, 'Button'),
+        kToggle('Custom colors', btn.customColors ? 'Overrides the site button style on this banner.' : 'Uses the site button style.', !!btn.customColors, on => setBtn({ customColors:on })),
+        btn.customColors ? (linkStyle
+          ? h('div', { class:'bb-color-row' }, kColor('Text color', btn.buttonTextColor || '', v => setBtn({ buttonTextColor:v })))
+          : cibColorPair(btn.buttonBackgroundColor, btn.buttonTextColor, v => setBtn({ buttonBackgroundColor:v }), v => setBtn({ buttonTextColor:v }))) : null) : null),
     (both || !(only === 'desktop' && desktopOn))
-      ? kGroup(both && desktopOn ? [kDevice('mobile'), 'Text colors & position'] : 'Text colors & position', null, ...cibTextDisplay(card, i, false, textOnly, overlayOnly))
+      ? kGroup(both && desktopOn ? [kDevice('mobile'), 'Position & spacing'] : 'Position & spacing', null, ...cibTextDisplay(card, i, false, textOnly, overlayOnly))
       : null,
     both || (desktopOn && only !== 'mobile')
-      ? kGroup(desktopOn && only !== 'mobile' ? (both ? [kDevice('desktop'), 'Text colors & position'] : 'Text colors & position') : null, null,
-          both ? kToggle('Set different settings on Desktop',
-            desktopOn ? 'The lines and the button stay shared — only the display differs.' : 'Desktop inherits the display settings from Mobile.',
-            desktopOn, on => cibSetText(i, { desktop: on ? { display:lt.display, position:lt.position, liveTextColor:lt.liveTextColor, backgroundColor:lt.backgroundColor,
-              contentPaddingBlock:lt.contentPaddingBlock, contentPaddingInline:lt.contentPaddingInline } : undefined })) : null,
+      ? kGroup(desktopOn && only !== 'mobile' ? (both ? [kDevice('desktop'), 'Position & spacing'] : 'Position & spacing') : null, null,
+          both ? kToggle('Different position & spacing on Desktop',
+            desktopOn ? 'Colors stay the same on both devices.' : 'Desktop inherits position and spacing from Mobile.',
+            desktopOn, on => cibSetText(i, { desktop: on ? { display:lt.display, position:lt.position,
+              contentPaddingBlock:lt.contentPaddingBlock, contentPaddingInline:lt.contentPaddingInline, lineSpacing:lt.lineSpacing, maxWidth:lt.maxWidth } : undefined })) : null,
           desktopOn && only !== 'mobile' ? cibTextDisplay(card, i, true, textOnly, overlayOnly) : null)
       : null,
   ];
@@ -5829,13 +5867,13 @@ const CMP_CI = [
   ]],
   ['Text', [
     ['Text', 'Rich text, required, 9 font sizes',
-      ['same'], ['same'], ['changed', 'Live text → Text lines, a typography style per line. Optional']],
+      ['same'], ['same'], ['changed', 'Live text → Text lines, a typography style per line, with Different typography on Desktop. Optional']],
     ['Text formatting', 'Italic, underline, color, highlight, alignment, lists, inline link',
-      ['same'], ['same'], ['changed', 'Text color and Background only. No italic, underline, lists or inline links']],
+      ['same'], ['same'], ['changed', 'Live text → Colors: Text color only. No italic, underline, highlight, lists or inline links']],
     ['Text padding', null,
-      ['new', 'Padding block and inline, with a desktop override'], ['new', 'Padding block and inline, with a desktop override'], ['new', 'Live text → Padding block and inline, with Set different settings on Desktop']],
+      ['new', 'Padding block and inline, with a desktop override'], ['new', 'Padding block and inline, with a desktop override'], ['new', 'Live text → Position & spacing: Padding block and inline, Line spacing and Max width, with a Desktop override']],
     ['Button', null,
-      ['none'], ['none'], ['new', 'Live text → Button: label, style and icon']],
+      ['none'], ['none'], ['new', 'Live text → Button: label, style and icon, with Custom colors']],
   ]],
   ['Link', [
     ['Link', 'One link per card',
@@ -5880,7 +5918,7 @@ const CMP_BB = [
     ['Artwork', 'Image with Alt and Title, Use another artwork for Desktop', ['same']],
     ['Video', 'Video URL, poster image, Autoplay, Muted, Loop, Controls', ['same']],
     ['Products', 'Product pins on a shoppable image', ['same', 'Opens the mockup’s pin editor']],
-    ['Live text', 'Text lines with typography, Button, colors, position grid, padding, Set different settings on Desktop', ['same']],
+    ['Live text', 'Text lines with Different typography on Desktop, Button, Colors, Position & spacing with Line spacing and Max width, Different position & spacing on Desktop', ['same']],
     ['Link', 'On tap: Open a link or Open a Klaviyo form, Use a different form on Desktop', ['same']],
   ]],
 ];
@@ -7033,7 +7071,7 @@ function bbSeedV2() {
   return v;
 }
 function bbDefaults() {
-  return { bb_open:false, bb_mode:'current', bb_pad:'current', bb_device:'desktop', bb_sel:'s1', bb_tab:'text',
+  return { bb_open:false, bb_mode:'new2', bb_pad:'current', bb_device:'desktop', bb_sel:'s1', bb_tab:'text',
     bb_values: { current: bbSeed('current'), proposed: bbSeed('proposed'), new2: bbSeedV2() } };
 }
 // a new variant opens with no slides, as in production
