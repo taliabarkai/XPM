@@ -3136,6 +3136,34 @@
 }
 
   /* ── Category Images V3: the banner editor's dialog and its previews ── */
+  /* ── configuration comparison, over the mockup ── */
+  .cmp-dialog { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: #f6f6f8; font-size: 13px; color: rgba(0,0,0,0.87); }
+  .cmp-head { flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-bottom: 1px solid rgba(0,0,0,0.12); font-size: 14px; }
+  .cmp-close { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; background: #fff; cursor: pointer; color: rgba(0,0,0,0.6); }
+  .cmp-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #eeeef1; margin-left: auto; flex-wrap: wrap; }
+  .cmp-tab { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 13px; color: rgba(0,0,0,0.6); cursor: pointer; }
+  .cmp-tab[aria-selected=true] { background: #fff; color: rgba(0,0,0,0.87); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+  .cmp-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px 32px; }
+  .cmp-intro { margin: 0 0 10px; font-size: 14px; max-width: 900px; line-height: 1.45; }
+  .cmp-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 12px; color: rgba(0,0,0,0.6); }
+  .cmp-table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 10px; }
+  .cmp-table thead th { position: sticky; top: -16px; z-index: 1; background: #fff; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; border-bottom: 1px solid rgba(0,0,0,0.12); }
+  .cmp-table thead th:first-child { width: 15%; border-top-left-radius: 10px; }
+  .cmp-table thead th:last-child { border-top-right-radius: 10px; }
+  .cmp-table thead th.cmp-lead { color: var(--mui-palette-primary-main); }
+  .cmp-group th { text-align: left; padding: 8px 12px; background: #f2f2f5; font-size: 11.5px; font-weight: 600; color: rgba(0,0,0,0.6); border-bottom: 1px solid rgba(0,0,0,0.08); }
+  .cmp-name { text-align: left; font-weight: 600; padding: 10px 12px; vertical-align: top; border-bottom: 1px solid rgba(0,0,0,0.08); }
+  .cmp-td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid rgba(0,0,0,0.08); border-left: 1px solid rgba(0,0,0,0.06); line-height: 1.4; }
+  .cmp-table tbody tr:last-child > * { border-bottom: 0; }
+  .cmp-base { color: rgba(0,0,0,0.75); }
+  .cmp-absent { color: rgba(0,0,0,0.4); }
+  .cmp-note { margin-top: 5px; color: rgba(0,0,0,0.7); }
+  .cmp-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .cmp-same { background: #e3f4e6; color: #1b6b2c; }
+  .cmp-moved { background: #e1edfb; color: #134a8e; }
+  .cmp-changed { background: #fdefd8; color: #8a4b00; }
+  .cmp-new { background: #ece4fb; color: #4b2a9a; }
+  .cmp-none, .cmp-na { background: #ececef; color: rgba(0,0,0,0.6); }
   /* the Banners port stacks device-table labels in a column; here the title sits left with its info tip beside it */
   .cib-dialog .bb-devices__label { flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 4px; }
   .cib-dialog { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #fff;
@@ -3724,6 +3752,7 @@ function buildApp(s) {
       )
     ),
     s.view === 'editor' ? cibDialog(s) : null,
+    s.view === 'editor' ? cmpDialog(s) : null,
     s.view === 'editor' ? hsModal(s) : null,
     s.view === 'editor' && s.componentTitle === CATEGORY_IMAGES ? ciVersionSwitcher(s) : null,
     s.view === 'editor' && s.bb_open && bbUsesBillboard(s) ? bbDialog(s) : null,
@@ -5766,6 +5795,142 @@ function buildCategoryBannersTemplate(s) {
   );
 }
 
+// ── Configuration comparison ─────────────────────────────────────────────────
+// Shown over the mockup from the prototype switcher. Two tables: production's
+// Category Images fields (components/4.category-images.json on develop) against
+// V1, V2 and V3, and the banner component's editor (shared/editors/billboardEditor)
+// against the banner inside a category image. A cell is [status, text].
+const CMP_STATUS = { same:'Same', moved:'Moved', changed:'Changed', new:'New', none:'Not included', na:'Not available' };
+const CMP_CI_COLS = ['Configuration', 'Production today', 'V1 · Show on', 'V2 · Slots per device', 'V3 · Banner'];
+const CMP_CI = [
+  ['Variant', [
+    ['Template', 'Text Overlay or Text below image, one choice for the whole variant',
+      ['same'], ['same'], ['moved', 'Per banner: Live text → Position. On image or below it, plus above and beside']],
+    ['Shoppable image', 'One optional shoppable image per variant',
+      ['same'], ['same'], ['moved', 'Any card: This banner is → Shoppable, then the Products tab']],
+    ['Cards', 'Up to 8 category images, Add Card',
+      ['same'], ['same'], ['same']],
+  ]],
+  ['Placement in the product grid', [
+    ['Product slots', '1 slot or 2 slots, one value for every screen',
+      ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Grid placement → Product slots, per device. Desktop adds 2×2']],
+    ['Position', 'Shown for 1 slot, in the card header',
+      ['same'], ['changed', 'Same field, plus a desktop position when the toggle is on'], ['changed', 'Grid placement → Position, desktop only. Mobile is placed by Row']],
+    ['Row', 'Shown for 2 slots, in the card header',
+      ['same'], ['changed', 'Same field, plus a desktop row when the toggle is on'], ['moved', 'Grid placement → Row, per device']],
+    ['Alignment', 'Left, Center or Right, shown for 2 slots',
+      ['same'], ['changed', 'Same field, plus a desktop alignment when the toggle is on'], ['moved', 'Grid placement → Alignment, desktop only, for 2 slots and 2×2']],
+    ['Show on devices', null,
+      ['new', 'Show on: Desktop & mobile, Desktop only or Mobile only'], ['none'], ['new', 'Grid placement → Show on devices']],
+    ['Different size per device', null,
+      ['new', 'Two cards, one set to Desktop only and one to Mobile only'], ['new', 'Toggle: Use different slots on desktop'], ['new', 'Mobile and Desktop columns in one card']],
+  ]],
+  ['Text', [
+    ['Text', 'Rich text, required, 9 font sizes',
+      ['same'], ['same'], ['changed', 'Live text → Text lines, a typography style per line. Optional']],
+    ['Text formatting', 'Italic, underline, color, highlight, alignment, lists, inline link',
+      ['same'], ['same'], ['changed', 'Text color and Background only. No italic, underline, lists or inline links']],
+    ['Text padding', null,
+      ['new', 'Padding block and inline, with a desktop override'], ['new', 'Padding block and inline, with a desktop override'], ['new', 'Live text → Padding block and inline, with Set different settings on Desktop']],
+    ['Button', null,
+      ['none'], ['none'], ['new', 'Live text → Button: label, style and icon']],
+  ]],
+  ['Link', [
+    ['Link', 'One link per card',
+      ['same'], ['same'], ['moved', 'Link tab → On tap: Open a link']],
+    ['Klaviyo form MB / DT', 'Two text fields, next to the link',
+      ['same'], ['same'], ['changed', 'Link tab → On tap: Open a Klaviyo form, with Use a different form on Desktop. Link or form, not both']],
+  ]],
+  ['Media', [
+    ['Background media', 'Image or Video',
+      ['same'], ['same'], ['moved', 'This banner is → Image or Video. Adds Text only and Shoppable']],
+    ['Image', '1 slot: one Image URL. 2 slots: Desktop and Mobile Image URL',
+      ['changed', 'Same fields. Show on hides the side that is never seen'], ['same'], ['moved', 'Artwork tab → image, with Use another artwork for Desktop. Adds Alt and Title']],
+    ['Video', '1 slot: one Vimeo ID. 2 slots: Desktop and Mobile Vimeo ID',
+      ['changed', 'Same fields. Show on hides the side that is never seen'], ['same'], ['changed', 'Artwork tab → Video URL per device, not a Vimeo ID. Adds Poster image and player settings']],
+  ]],
+];
+const CMP_BB_COLS = ['Configuration', 'Banner component', 'Banner inside a category image'];
+const CMP_BB = [
+  ['Structure', [
+    ['Banners', 'A list of slides: add, reorder and delete', ['changed', 'One banner per card, up to 8 cards. No slides']],
+    ['Where it renders', 'Its own section on the page', ['changed', 'Inside the category page’s product grid']],
+  ]],
+  ['Display settings', [
+    ['Show on devices', 'Mobile & Desktop, Mobile only or Desktop only', ['same', 'Under Grid placement']],
+    ['Show as', 'Grid or Carousel', ['na', 'Always a tile in the product grid, so no carousel']],
+    ['Columns / Slides per view', 'Per device', ['changed', 'Replaced by Product slots: 1 slot, 2 slots, and 2×2 on desktop']],
+    ['Gap', 'Per device', ['na', 'The product grid’s own gap applies']],
+    ['Padding and Padding size', 'Space on the sides of the banner, per device', ['na', 'The product grid’s own spacing applies']],
+    ['Peek, Arrows, Dots, Clickable dots', 'Carousel only', ['na']],
+    ['Motion: Autoplay, Delay, Loop', 'Carousel only', ['na']],
+    ['Position', null, ['new', 'Desktop, for 1 slot: which product position it takes']],
+    ['Row', null, ['new', 'Which grid row it starts on. Mobile always, desktop for 2 slots and 2×2']],
+    ['Alignment', null, ['new', 'Desktop, for 2 slots and 2×2: Left, Center or Right']],
+  ]],
+  ['Header settings', [
+    ['Title: text, typography, alignment', 'Above the banner', ['na', 'A grid tile has no header']],
+    ['Spacing: top and bottom padding', 'Per device', ['na']],
+    ['CTA button: label, link, style, icon', 'Next to the title', ['na']],
+  ]],
+  ['Banner content', [
+    ['Type', 'This slide is: Image, Video, Text only or Shoppable', ['same', 'This banner is']],
+    ['Artwork', 'Image with Alt and Title, Use another artwork for Desktop', ['same']],
+    ['Video', 'Video URL, poster image, Autoplay, Muted, Loop, Controls', ['same']],
+    ['Products', 'Product pins on a shoppable image', ['same', 'Opens the mockup’s pin editor']],
+    ['Live text', 'Text lines with typography, Button, colors, position grid, padding, Set different settings on Desktop', ['same']],
+    ['Link', 'On tap: Open a link or Open a Klaviyo form, Use a different form on Desktop', ['same']],
+  ]],
+];
+
+function cmpChip(status) { return h('span', { class:'cmp-chip cmp-' + status }, CMP_STATUS[status]); }
+function cmpCell(cell) {
+  const [status, text] = cell;
+  return h('td', { class:'cmp-td cmp-td-' + status }, cmpChip(status), text ? h('div', { class:'cmp-note' }, text) : null);
+}
+function cmpTable(cols, groups, lead, absent) {
+  return h('table', { class:'cmp-table', style:{ '--cmp-cols': String(cols.length) }},
+    h('thead', {}, h('tr', {}, ...cols.map((c, n) => h('th', { class: n === cols.length - 1 && lead ? 'cmp-lead' : '' }, c)))),
+    h('tbody', {}, ...groups.flatMap(([group, rows]) => [
+      h('tr', { class:'cmp-group' }, h('th', { colSpan:String(cols.length), scope:'colgroup' }, group)),
+      ...rows.map(([name, base, ...cells]) => h('tr', {},
+        h('th', { scope:'row', class:'cmp-name' }, name),
+        h('td', { class:'cmp-td cmp-base' }, base || h('span', { class:'cmp-absent' }, absent)),
+        ...cells.map(cmpCell))),
+    ])));
+}
+function cmpCount(groups, col, status) {
+  return groups.reduce((n, [, rows]) => n + rows.filter(r => r[2 + col][0] === status).length, 0);
+}
+function cmpDialog(s) {
+  if (!s.cmp_open || s.componentTitle !== CATEGORY_IMAGES) return null;
+  const tab = s.cmp_open;
+  const close = () => setState({ cmp_open:null });
+  const prod = CMP_CI.reduce((n, [, rows]) => n + rows.filter(r => r[1]).length, 0);
+  const v3 = st => CMP_CI.reduce((m, [, rows]) => m + rows.filter(r => r[1] && r[4][0] === st).length, 0);
+  const kept = v3('same') + v3('moved'), changed = v3('changed'), dropped = prod - kept - changed;
+  const tabs = [['ci', 'Category Images: production vs V1, V2, V3'], ['bb', 'Banner component vs banner in a category image']];
+  return h('div', { class:'cmp-dialog', role:'dialog', 'aria-label':'Configuration comparison' },
+    h('div', { class:'cmp-head' },
+      h('button', { type:'button', class:'cmp-close', 'aria-label':'Close', onClick:close }, icon('close', { fontSize:'18px' })),
+      h('b', {}, 'Configuration comparison'),
+      h('div', { class:'cmp-tabs', role:'tablist' }, ...tabs.map(([k, label]) =>
+        h('button', { type:'button', role:'tab', class:'cmp-tab', 'aria-selected':String(tab === k), onClick:()=>setState({ cmp_open:k }) }, label)))),
+    h('div', { class:'cmp-body scroll' },
+      tab === 'ci'
+        ? [ h('p', { class:'cmp-intro' },
+              h('b', {}, dropped ? `${prod - dropped} of ${prod} production settings have a place in V3. ` : `All ${prod} production settings have a place in V3. `),
+              `${kept} are the same or only moved into the banner editor, and ${changed} work differently. Production is the Category Images component on the develop branch.`),
+            h('div', { class:'cmp-legend' }, ...['same', 'moved', 'changed', 'new', 'none'].map(k => cmpChip(k)),
+              h('span', {}, 'Moved: same setting in a new place. Changed: works differently.')),
+            cmpTable(CMP_CI_COLS, CMP_CI, true, 'Not in production') ]
+        : [ h('p', { class:'cmp-intro' },
+              h('b', {}, 'The banner content is the same editor. '),
+              'Display settings differ: the banner component lays out slides as a grid or carousel, and a category image is one tile placed in the product grid.'),
+            h('div', { class:'cmp-legend' }, ...['same', 'changed', 'new', 'na'].map(k => cmpChip(k))),
+            cmpTable(CMP_BB_COLS, CMP_BB, true, 'Not in the banner component') ]));
+}
+
 // A floating prototype switcher, shown only on Category Images, flips between
 // the two ways of handling desktop vs mobile. It sits in the empty foot of the
 // variants panel so it never covers the editor's footer.
@@ -5783,7 +5948,10 @@ function ciVersionSwitcher(s) {
     ),
     h('div', { onClick:()=>setCiShowNew(!s.ci_showNew), role:'button', 'aria-pressed':String(!!s.ci_showNew),
       style:{ display:'flex', alignItems:'center', gap:'8px', padding:'4px 6px 2px', fontSize:'12px', color:'rgba(255,255,255,0.85)', cursor:'pointer', userSelect:'none' }},
-      icon(s.ci_showNew ? 'check_box' : 'check_box_outline_blank', { fontSize:'18px' }), 'Show "New" badges')
+      icon(s.ci_showNew ? 'check_box' : 'check_box_outline_blank', { fontSize:'18px' }), 'Show "New" badges'),
+    h('div', { onClick:()=>setState({ cmp_open:'ci' }), role:'button',
+      style:{ display:'flex', alignItems:'center', gap:'8px', padding:'6px 8px', marginTop:'2px', borderRadius:'8px', background:'rgba(255,255,255,0.12)', fontSize:'12px', fontWeight:'500', color:'#fff', cursor:'pointer', userSelect:'none' }},
+      icon('table_chart', { fontSize:'18px' }), 'Compare with production')
   );
 }
 
