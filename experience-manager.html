@@ -3167,6 +3167,10 @@
   .cmp-new { background: #ece4fb; color: #4b2a9a; }
   .cmp-none, .cmp-na { background: #ececef; color: rgba(0,0,0,0.6); }
   /* the Banners port stacks device-table labels in a column; here the title sits left with its info tip beside it */
+  /* desktop's Product slots has four choices in V4: give the device columns the room */
+  .cib-dialog .bb-devices:not(.bb-devices--single) { grid-template-columns: minmax(104px, 0.8fr) minmax(96px, 0.8fr) minmax(184px, 1.2fr); }
+  .cib-dialog .bb-devices .bb-choice__segments { flex-wrap: nowrap; }
+  .cib-dialog .bb-devices .bb-choice__segment { white-space: nowrap; }
   .cib-dialog .bb-devices__label { flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 4px; }
   .cib-dialog { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #fff;
     --mui-palette-background-light: #f6f6f8; --mui-palette-background-paper: #fff; --mui-palette-divider: rgba(0,0,0,0.12);
@@ -3207,6 +3211,18 @@
   .cib-copy-btn.link { padding: 0; background: none; color: inherit; text-decoration: underline; }
   .cib-overlay[style*="center"] .cib-copy-btn { align-self: center; }
   .cib-pin { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; color: #000; font-size: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .cib-strip { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; background: #fff; }
+  .cib-strip--grid { display: grid; grid-auto-rows: 1fr; }
+  .cib-strip__track { flex: 1; display: flex; min-width: 0; overflow: hidden; }
+  .cib-strip__item { display: flex; min-width: 0; min-height: 0; }
+  .cib-strip__arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.92); box-shadow: 0 1px 3px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; color: #1d1d1f; }
+  .cib-strip__arrow.prev { left: 6px; } .cib-strip__arrow.next { right: 6px; }
+  .cib-view.small .cib-strip__arrow { width: 14px; height: 14px; font-size: 10px; }
+  .cib-strip__dots { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; }
+  .cib-strip__dots.block-end { bottom: 6px; } .cib-strip__dots.block-start { top: 6px; }
+  .cib-strip__dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
+  .cib-strip__dots i.on { background: #fff; }
+  .cib-banner-tools { margin-left: auto; display: inline-flex; gap: 2px; }
   .cib-stage-banner { display: flex; max-width: 100%; max-height: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
   .cib-pin-list { display: flex; flex-direction: column; gap: 6px; }
   .cib-pin-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
@@ -4863,9 +4879,10 @@ const CI_SHOW_ON_TIP = 'Pick which screens this card appears on. To show a diffe
 // today's single slot setting and adds a "Different on desktop" toggle: when
 // it's on, `slots`, `position`, `row` and `align` apply to mobile and the
 // `*Desktop` fields to desktop. Off, a card behaves exactly as it does today.
-const CI_VERSIONS = [['1','Show on'], ['2','Slots per device'], ['3','Banner']];
+const CI_VERSIONS = [['1','Show on'], ['2','Slots per device'], ['3','Banner'], ['4','Banner + carousel']];
+const ciIsBanner = v => v === '3' || v === '4';
 function loadCiVersion() {
-  try { const v = localStorage.getItem('xpm-ci-version'); if (['1','2','3'].includes(v)) return v; } catch (e) {}
+  try { const v = localStorage.getItem('xpm-ci-version'); if (['1','2','3','4'].includes(v)) return v; } catch (e) {}
   return '1';
 }
 function setCiVersion(v) {
@@ -4893,15 +4910,24 @@ function ciNewCard() {
 // a shoppable image carries the slide fields, so it can hold a live text layer too
 function ciNewShop() { return { ...heroNewSlide(), shopOpen:true }; }
 // a new variant: no shoppable image and one empty card
-function ciBlank() { return { ci_template:'text', ci_shop:null, ci_cards:[state && state.ci_version === '3' ? ciNewBanner() : ciNewCard()] }; }
+function ciBlank() { return { ci_template:'text', ci_shop:null, ci_cards:[state && ciIsBanner(state.ci_version) ? ciNewBanner() : ciNewCard()] }; }
 // The demo variant has no shoppable image and shows one promo as one slot on
 // desktop and as a full-width two-slot card on mobile: two cards with Show on
 // in V1, one card with a slot count per device in V2.
 function ciDemoCards(version) {
   const img = name => `https://cdn.oakandluna.com/digital-asset/category/${name}.jpg`;
+  if (version === '4') {
+    // one full-width carousel of three banners on both devices
+    const card = ciNewBanner(true);
+    const make = (name, title, link) => ({ ...cibNewBanner(), image:{ src:img(name), alt:title, title:'' }, link,
+      liveText:{ ...cibDefaultLiveText(), position:'bottom-left', liveTextColor:'#ffffff', contentPaddingBlock:'spacing-sm', contentPaddingInline:'spacing-sm',
+        content:[{ id:'l1', text:title, variant:'headline2' }], button:{ text:'Shop now', buttonVariant:'link', buttonIcon:'arrow' } } });
+    const banners = [make('new-in-desktop', 'New In', '/collections/new-in'), make('bestsellers-desktop', 'Bestsellers', '/collections/bestsellers'), make('gifts-desktop', 'Gifts', '/collections/gifts')];
+    return [{ ...card, mobile:{ ...ciNewPlace(), slots:'full', row:'3' }, desktop:{ ...ciNewPlace(), slots:'full', row:'3' }, banners, cur:0, banner:banners[0] }];
+  }
   if (version === '3') {
     // one standard New In banner: 2 slots on mobile, 1 on desktop
-    const card = ciNewBanner();
+    const card = ciNewBanner(false);
     return [{ ...card,
       mobile:{ ...ciNewPlace(), slots:'2', row:'4' }, desktop:{ ...ciNewPlace(), slots:'1', position:'9' },
       banner:{ ...card.banner, image:{ src:img('new-in-desktop'), alt:'New In', title:'' }, link:'/collections/new-in',
@@ -5143,9 +5169,31 @@ function cibNewBanner() {
     liveText:undefined, linkType:'url', link:'', klaviyoMobileFormId:'', klaviyoDesktopFormId:'',
     products:[], pinStyle:hsPinStyleDefaults() };
 }
-function ciNewBanner() {
-  return { open:true, devices:'both', mobile:ciNewPlace(), desktop:ciNewPlace(), banner:cibNewBanner(), stash:{} };
+function ciNewBanner(multi = !!state && state.ci_version === '4') {
+  const card = { open:true, devices:'both', mobile:ciNewPlace(), desktop:ciNewPlace(), banner:cibNewBanner(), stash:{} };
+  // V4: a card holds a list of banners. `banner` stays the one being edited, so
+  // every V3 write keeps working; cibBanners() reads the list with it in place.
+  return multi ? { ...card, banners:[card.banner], cur:0, layout:cibLayoutDefaults() } : card;
 }
+const cibMulti = card => Array.isArray(card.banners);
+const cibBanners = card => cibMulti(card) ? card.banners.map((b, k) => k === (card.cur || 0) ? card.banner : b) : [card.banner];
+// where a card spans the whole row, its banners can sit side by side
+const cibWide = (card, d) => card[d].slots === 'full';
+const CIB_SIZE = [['slots','Slots'], ['full','Full width']];
+const CIB_SHOW_AS = [['carousel','Carousel'], ['grid','Grid']];
+const CIB_PEEK = [['0','None'], ['0.125','1/8'], ['0.25','1/4'], ['0.5','1/2']];
+const CIB_ARROWS = [['none','None'], ['block','Sides']];
+const CIB_DOTS = [['none','None'], ['block-start','Top'], ['block-end','Bottom']];
+const CIB_SPEED = Array.from({ length:10 }, (_, n) => [String((n + 1) * 1000), `${n + 1}s`]);
+function cibLayoutDefaults() {
+  return { displayType:'carousel', perView:{ mobile:1, desktop:3 },
+    mobile:{ gap:'spacing-xxs', peek:'0.125', arrows:'none', dots:'block-end' },
+    desktop:{ gap:'spacing-xs', peek:'0', arrows:'block', dots:'none' },
+    autoplay:false, autoplaySpeed:'4000', loop:false };
+}
+const cibLayout = card => ({ ...cibLayoutDefaults(), ...(card.layout || {}) });
+// the banners a device really shows: all of them where the card is full width, else the first
+const cibShownBanners = (card, d) => { const list = cibBanners(card); return cibWide(card, d) ? list : list.slice(0, 1); };
 function ciShownOn(card) { return card.devices || 'both'; }
 function cibOnly(card) { return card.devices === 'mobile' || card.devices === 'desktop' ? card.devices : null; }
 function cibPerDevice(b) { return !!b.image && !('src' in b.image); }
@@ -5190,8 +5238,9 @@ function cibGaps(b) {
 
 // "Mobile: Row 4 · 2 slots → Desktop: Position 9", like the rail's display summary
 function cibPlaceText(p, device) {
-  if (device === 'mobile') return 'Row ' + (p.row || '–') + ' · ' + (cibSlotsOf(p, device) === '1' ? '1 slot' : '2 slots');
+  if (device === 'mobile') return 'Row ' + (p.row || '–') + ' · ' + (p.slots === 'full' ? 'Full width' : cibSlotsOf(p, device) === '1' ? '1 slot' : '2 slots');
   if (p.slots === '1') return 'Position ' + (p.position || '–');
+  if (p.slots === 'full') return 'Row ' + (p.row || '–') + ' · Full width';
   const size = p.slots === '4' ? '2×2' : '2 slots';
   return 'Row ' + (p.row || '–') + ' · ' + size + (device === 'desktop' ? ' · ' + (CIB_ALIGN.find(([k]) => k === p.align) || CIB_ALIGN[0])[1] : '');
 }
@@ -5260,9 +5309,25 @@ function cibSetImage(i, device, patch) {
     return { banner: { ...b, image: { ...(b.image && 'src' in b.image ? b.image : { src:'', alt:'', title:'' }), ...patch } } };
   });
 }
+function cibPick(i, k) {
+  setState(p => ({ ci_cards: p.ci_cards.map((c, n) => { if (n !== i) return c; const list = cibBanners(c); return { ...c, banners:list, cur:k, banner:list[k], stash:{} }; }),
+    cib: { ...p.cib, sel:'banner' } }));
+}
+function cibAddBanner(i) {
+  setState(p => ({ ci_cards: p.ci_cards.map((c, n) => { if (n !== i) return c; const list = [...cibBanners(c), cibNewBanner()]; return { ...c, banners:list, cur:list.length - 1, banner:list[list.length - 1], stash:{} }; }),
+    cib: { ...p.cib, sel:'banner', tab:'artwork' } }));
+}
+function cibRemoveBanner(i) {
+  cibSetCard(i, c => { const list = cibBanners(c).filter((_, k) => k !== (c.cur || 0)); const cur = Math.min(c.cur || 0, list.length - 1); return { banners:list, cur, banner:list[cur], stash:{} }; });
+}
+function cibMoveBanner(i, by) {
+  cibSetCard(i, c => { const list = cibBanners(c), a = c.cur || 0, b = a + by; if (b < 0 || b >= list.length) return {};
+    [list[a], list[b]] = [list[b], list[a]]; return { banners:list, cur:b, banner:list[b] }; });
+}
 function cibOpen(i) {
   const card = state.ci_cards[i];
-  setState({ cib: { card:i, sel:'banner', device: cibOnly(card) || 'mobile', tab:'artwork' } });
+  // the editor opens on Display settings: size and placement come before the banner
+  setState({ cib: { card:i, sel:'place', device: cibOnly(card) || 'mobile', tab:'artwork' } });
 }
 function cibClose() { setState({ cib:null }); }
 
@@ -5412,8 +5477,32 @@ function cibCells(p, device) {
   const row = Math.max(1, parseInt(p.row, 10) || 1);
   const rows = p.slots === '4' ? 2 : 1;
   if (device === 'mobile') return [row, 1, rows, 2];
+  if (p.slots === 'full') return [row, 1, 1, cols];
   const col = p.align === 'right' ? 3 : p.align === 'center' ? 2 : 1;
   return [row, col, rows, 2];
+}
+// several banners in a full-width card, as a grid or one carousel frame
+function cibStrip(card, device, scale) {
+  const L = cibLayout(card), lay = L[device], list = cibBanners(card);
+  const per = Math.max(1, Number(L.perView[device]) || 1);
+  const gap = Math.max(2, Math.round((CIB_GAP_PX[lay.gap] || 0) * scale * 0.5));
+  const item = (b, style) => h('div', { class:'cib-strip__item', style }, cibFace(b, device, scale));
+  if (L.displayType === 'grid') return h('div', { class:'cib-strip cib-strip--grid', style:{ gridTemplateColumns:`repeat(${per}, 1fr)`, gap:gap + 'px' }}, ...list.map(b => item(b)));
+  const peek = Number(lay.peek) || 0, more = list.length > per;
+  const basis = `calc((100% - ${gap * (per - 1 + (peek ? 1 : 0))}px) / ${per + peek})`;
+  return h('div', { class:'cib-strip' },
+    h('div', { class:'cib-strip__track', style:{ gap:gap + 'px' }}, ...list.map(b => item(b, { flex:`0 0 ${basis}` }))),
+    more && lay.arrows !== 'none' ? [h('span', { class:'cib-strip__arrow prev' }, '‹'), h('span', { class:'cib-strip__arrow next' }, '›')] : null,
+    more && lay.dots !== 'none' ? h('span', { class:'cib-strip__dots ' + lay.dots }, ...Array.from({ length: list.length - per + 1 }, (_, k) => h('i', { class: k ? '' : 'on' }))) : null);
+}
+// what fills the card's slots on a device, and how tall that makes them
+function cibSlotFace(card, device, scale) {
+  const list = cibShownBanners(card, device);
+  return list.length > 1 ? cibStrip(card, device, scale) : cibFace(cibMulti(card) ? list[0] : card.banner, device, scale);
+}
+function cibSlotRows(card, device) {
+  const L = cibLayout(card), n = cibShownBanners(card, device).length;
+  return n > 1 && L.displayType === 'grid' ? Math.ceil(n / Math.max(1, Number(L.perView[device]) || 1)) : 1;
 }
 // a category page's product grid with the banner in its slots
 function cibGridView(card, device, opts = {}) {
@@ -5431,11 +5520,11 @@ function cibGridView(card, device, opts = {}) {
       from > 1 ? h('div', { class:'cib-page-head' }, h('span', { class:'cib-page-count' }, `Rows ${from}–${from + rows - 1} of the grid`))
         : h('div', { class:'cib-page-head' }, h('span', {}, 'Rings'), h('span', { class:'cib-page-count' }, '128 products')),
       h('div', { class:'cib-grid', style:{ gridTemplateColumns:`repeat(${cols}, 1fr)` }},
-        hidden ? null : h('div', { class:'cib-slot' + (opts.onBanner ? ' clickable' : ''), style:{ gridRow:`${r} / span ${rs}`, gridColumn:`${c} / span ${cs}`, aspectRatio:`${cs * 3} / ${rs * 4.5}` },
+        hidden ? null : h('div', { class:'cib-slot' + (opts.onBanner ? ' clickable' : ''), style:{ gridRow:`${r} / span ${rs}`, gridColumn:`${c} / span ${cs}`, aspectRatio:`${cs * 3} / ${rs * 4.5 * cibSlotRows(card, device)}` },
           onClick: opts.onBanner || undefined,
           // on the stage, keep the banner in view inside the scrolling page
           ref: opts.small ? undefined : el => setTimeout(() => { const sc = el.closest('.cib-screen'); if (sc) sc.scrollTop = Math.max(0, el.offsetTop - sc.offsetTop - 60); }) },
-          cibFace(card.banner, device, opts.small ? 0.55 : 0.8)),
+          cibSlotFace(card, device, opts.small ? 0.55 : 0.8)),
         ...Array.from({ length: tiles }, () => h('div', { class:'cib-tile' }, h('div', { class:'cib-tile-img' }), h('div', { class:'cib-tile-line' }), h('div', { class:'cib-tile-line short' })))),
       hidden ? h('div', { class:'cib-hidden-note' }, `Hidden on ${CIB_DEVICE_NAME[device]}`) : null));
 }
@@ -5444,7 +5533,10 @@ function cibSlideView(card, device) {
   const p = card[device];
   const [, , rs, cs] = cibCells(p, device);
   const cell = device === 'mobile' ? 150 : 170;
-  return h('div', { class:'cib-stage-banner', style:{ width:`${cs * cell}px`, height:`${rs * cell * 4 / 3}px` }}, cibFace(card.banner, device, 1));
+  // in a full-width card with several banners, one banner is a column of the grid or carousel
+  const n = cibShownBanners(card, device).length;
+  const share = n > 1 ? Math.min(n, Math.max(1, Number(cibLayout(card).perView[device]) || 1)) : 1;
+  return h('div', { class:'cib-stage-banner', style:{ width:`${cs * cell / share}px`, height:`${rs * cell * 4 / 3}px` }}, cibFace(card.banner, device, 1));
 }
 
 // ── the full-screen editor ───────────────────────────────────────────────────
@@ -5458,10 +5550,19 @@ function cibRail(s, card, i) {
       h('button', { type:'button', class:'bb-rail__item', 'aria-current':String(ed.sel === 'place'), onClick: () => setCib({ sel:'place' }) },
         h('span', { class:'bb-rail__glyph bb-rail__glyph--display' }, '▦'),
         h('span', { class:'bb-rail__text' },
-          h('span', { class:'bb-rail__label' }, 'Display settings'),
+          h('span', { class:'bb-rail__label' }, 'Display settings' + (cibMulti(card) && card.banners.length > 1 && CIB_DEVICES.some(d => cibWide(card, d)) ? ` (${cibLayout(card).displayType === 'grid' ? 'Grid' : 'Carousel'})` : '')),
           h('span', { class:'bb-rail__summary' }, cibPlaceSummary(card))),
         icon('edit', { fontSize:'15px', class:'bb-rail__edit' }))),
-    h('div', { class:'bb-rail__section' },
+    cibMulti(card) ? h('div', { class:'bb-rail__section' },
+      h('div', { class:'bb-rail__head' }, h('span', { class:'bb-rail__legend' }, `Banners · ${card.banners.length}`),
+        h('button', { type:'button', class:'bb-rail__add', disabled: CIB_DEVICES.some(d => cibWide(card, d)) ? false : 'disabled', title: CIB_DEVICES.some(d => cibWide(card, d)) ? null : 'Set Size to Full width in Display settings to add more banners', onClick: () => cibAddBanner(i) }, '+ Add')),
+      h('div', { class:'bb-rail__slides' }, ...cibBanners(card).map((bn, k) => {
+        const t = cibSrc(bn, ed.device);
+        return h('div', { class:'bb-rail__item bb-rail__slide', role:'button', tabindex:'0', 'aria-current':String(ed.sel === 'banner' && k === (card.cur || 0)), onClick: () => cibPick(i, k) },
+          h('span', { class:'bb-rail__thumb', style: t ? { backgroundImage:`url("${cibShown(t)}")`, backgroundSize:'cover', backgroundPosition:'center' } : {} }, h('i', { class:'bb-rail__index' }, String(k + 1))),
+          h('span', { class:'bb-rail__label' }, `Banner ${k + 1} · ${CIB_KIND_NAME[cibKind(bn)].replace(' banner', '')}`));
+      })))
+    : h('div', { class:'bb-rail__section' },
       h('div', { class:'bb-rail__head' }, h('span', { class:'bb-rail__legend' }, 'Banner')),
       h('div', { class:'bb-rail__item bb-rail__slide', role:'button', tabindex:'0', 'aria-current':String(ed.sel === 'banner'), onClick: () => setCib({ sel:'banner' }) },
         h('span', { class:'bb-rail__thumb', style: thumb ? { backgroundImage:`url("${cibShown(thumb)}")` } : {} }),
@@ -5483,6 +5584,7 @@ function cibStage(s, card, i) {
       place ? cibGridView(card, device, { onBanner: () => setCib({ sel:'banner' }) }) : cibSlideView(card, device)),
     h('p', { class:'bb-stage__hint' }, place
       ? 'The category page, laid out the way the storefront lays it out. Click the banner to edit it.'
+      : cibShownBanners(card, device).length > 1 ? 'One banner at the width the grid or carousel gives it on this device.'
       : 'The banner at the size its product slots give it on this device.'));
 }
 function cibPlaceForm(s, card, i) {
@@ -5491,29 +5593,71 @@ function cibPlaceForm(s, card, i) {
   const off = (label, text) => kStep(label, text, [], () => {}, true);
   const none = () => h('span', { class:'cib-cell-none', 'aria-hidden':'true' });   // a setting this device doesn't have
   const mb = d => d === 'mobile';
+  const multi = cibMulti(card), shown = CIB_DEVICES.filter(d => !cibOnly(card) || cibOnly(card) === d);
   const rows = [
-    { label:'Product slots', cell: d => kChoice('Product slots', cibSlotsOf(card[d], d), mb(d) ? CIB_SLOTS_MB : CIB_SLOTS, v => cibSetPlace(i, d, { slots:v,
+    // V4: first choose whether the card sits in product slots or takes the whole row.
+    // Slots brings back the size it had; Full width is placed by row only.
+    multi ? { label:'Size', hint:'Slots: the card takes product slots in the grid. Full width: it takes the whole row, and can show several banners as a grid or carousel.',
+      cell: d => kChoice('Size', cibWide(card, d) ? 'full' : 'slots', CIB_SIZE, v => cibSetPlace(i, d, v === 'full'
+        ? { slots:'full', lastSlots: cibWide(card, d) ? card[d].lastSlots : card[d].slots, row: card[d].row || '1' }
+        : { slots: card[d].lastSlots || '1', ...((card[d].lastSlots || '1') === '1' && !mb(d) ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) } : null,
+    { label:'Product slots', cell: d => cibWide(card, d) ? off('Product slots', '—') : kChoice('Product slots', cibSlotsOf(card[d], d), mb(d) ? CIB_SLOTS_MB : CIB_SLOTS, v => cibSetPlace(i, d, { slots:v,
       // a new size starts somewhere: row 1 or position 1 until it's set
       ...(v === '1' && !mb(d) ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) },
     { label:'Position', hint:'Desktop only: the product position a 1-slot image takes in the grid.',
       cell: d => mb(d) ? none()
         : card[d].slots === '1' ? kStep('Position', card[d].position || '', posOpts, v => cibSetPlace(i, d, { position:v })) : off('Position', '—') },
-    { label:'Row', hint:'The row the image starts on. On mobile every image is placed by row; on desktop, 2 slots and 2×2 are.',
+    { label:'Row', hint: cibMulti(card) ? 'The row the image starts on. On mobile every image is placed by row; on desktop, 2 slots, 2×2 and Full width are.' : 'The row the image starts on. On mobile every image is placed by row; on desktop, 2 slots and 2×2 are.',
       cell: d => mb(d) || card[d].slots !== '1' ? kStep('Row', card[d].row || '', rowOpts, v => cibSetPlace(i, d, { row:v })) : off('Row', '—') },
     { label:'Alignment', hint:'Desktop only: where a 2-slot or 2×2 image sits in the 4-column row. On mobile, 2 slots already fill the row.',
       cell: d => mb(d) ? none()
-        : card[d].slots === '1' ? off('Alignment', '—')
+        : card[d].slots === '1' || card[d].slots === 'full' ? off('Alignment', '—')
         : kChoice('Alignment', card[d].align, CIB_ALIGN, v => cibSetPlace(i, d, { align:v }), { segmented:true }) },
   // desktop-only rows follow desktop's size: Position for 1 slot, Alignment for 2 slots or 2×2
-  ].filter(r => {
+  ].filter(Boolean).filter(r => {
     const dt = cibOnly(card) !== 'mobile';
+    if (r.label === 'Product slots') return shown.some(d => !cibWide(card, d));
     if (r.label === 'Position') return dt && card.desktop.slots === '1';
-    if (r.label === 'Alignment') return dt && card.desktop.slots !== '1';
+    if (r.label === 'Alignment') return dt && (card.desktop.slots === '2' || card.desktop.slots === '4');
     return true;
   });
   return [
     kGroup(null, null, kChoice('Show on devices', ciShownOn(card), CIB_SHOW_ON, v => cibSetCard(i, () => ({ devices:v })), { segmented:true })),
     kGroup(null, null, kDeviceTable(card, rows, 'Placement in the product grid')),
+    ...(cibMulti(card) ? cibLayoutForm(card, i) : []),
+  ];
+}
+// V4: the banner component's Show as / Grid or Carousel settings. They apply on
+// a device where the card is full width; elsewhere only the first banner shows.
+function cibLayoutForm(card, i) {
+  const L = cibLayout(card), carousel = L.displayType !== 'grid', n = card.banners.length;
+  // a card in product slots is one tile: no grid or carousel
+  if (!CIB_DEVICES.some(d => (!cibOnly(card) || cibOnly(card) === d) && cibWide(card, d))) return [];
+  const setL = patch => cibSetCard(i, c => ({ layout: { ...cibLayout(c), ...patch } }));
+  const setD = (d, patch) => setL({ [d]: { ...L[d], ...patch } });
+  const off = label => kStep(label, '—', [], () => {}, true);
+  const counts = Array.from({ length:6 }, (_, k) => [String(k + 1), String(k + 1)]);
+  const per = carousel ? 'Slides per view' : 'Columns';
+  const cell = (label, on) => d => cibWide(card, d) ? on(d) : off(label);
+  const rows = [
+    { label:per, cell: cell(per, d => kStep(per, String(L.perView[d]), counts, v => setL({ perView: { ...L.perView, [d]: Number(v) } }))) },
+    carousel ? { label:'Peek', hint:'Part of the next banner shown at the edge.', cell: cell('Peek', d => kChoice('Peek', String(L[d].peek), CIB_PEEK, v => setD(d, { peek:v }), { segmented:true })) } : null,
+    { label:'Gap', cell: cell('Gap', d => kStep('Gap', L[d].gap, CIB_LINE_SPACING, v => setD(d, { gap:v }))) },
+    carousel ? { label:'Arrows', cell: cell('Arrows', d => kChoice('Arrows', L[d].arrows, CIB_ARROWS, v => setD(d, { arrows:v }), { segmented:true })) } : null,
+    carousel ? { label:'Dots', cell: cell('Dots', d => kChoice('Dots', L[d].dots, CIB_DOTS, v => setD(d, { dots:v }), { segmented:true })) } : null,
+  ].filter(Boolean);
+  const narrow = CIB_DEVICES.filter(d => (!cibOnly(card) || cibOnly(card) === d) && !cibWide(card, d));
+  const notes = n < 2 ? ['Add a second banner to show this card as a grid or carousel.']
+    : narrow.map(d => `${CIB_DEVICE_NAME[d]} is in product slots, so it shows the first banner only. Set its Size to Full width to show all ${n}.`);
+  return [
+    kGroup('Show as', null,
+      kChoice('', L.displayType, CIB_SHOW_AS, v => setL({ displayType:v }), { segmented:true }),
+      ...notes.map(t => h('p', { class:'bb-gap' }, t))),
+    kGroup(null, null, kDeviceTable(card, rows, carousel ? 'Carousel settings' : 'Grid settings')),
+    carousel ? kGroup('Motion', null,
+      kToggle('Autoplay', null, L.autoplay, v => setL({ autoplay:v })),
+      L.autoplay ? kChoice('Delay', L.autoplaySpeed, CIB_SPEED, v => setL({ autoplaySpeed:v }), { menu:true }) : null,
+      kToggle('Loop', null, L.loop, v => setL({ loop:v }))) : null,
   ];
 }
 function cibKindField(card, i) {
@@ -5764,14 +5908,18 @@ function cibInspector(s, card, i) {
     : tab === 'text' ? cibTextTab(s, card, i, kind)
     : cibLinkTab(s, card, i, kind);
   return h('aside', { class:'bb-inspector', 'aria-label':'Banner settings' },
-    h('header', { class:'bb-inspector__head' }, h('span', { class:'bb-inspector__name' }, 'Banner')),
+    h('header', { class:'bb-inspector__head' }, h('span', { class:'bb-inspector__name' }, cibMulti(card) ? `Banner ${(card.cur || 0) + 1}` : 'Banner'),
+      cibMulti(card) ? h('span', { class:'cib-banner-tools' },
+        h('button', { type:'button', class:'bb-inspector__delete', title:'Move earlier', 'aria-label':'Move banner earlier', disabled: (card.cur || 0) === 0 ? 'disabled' : false, onClick: () => cibMoveBanner(i, -1) }, icon('arrow_upward', { fontSize:'18px' })),
+        h('button', { type:'button', class:'bb-inspector__delete', title:'Move later', 'aria-label':'Move banner later', disabled: (card.cur || 0) >= card.banners.length - 1 ? 'disabled' : false, onClick: () => cibMoveBanner(i, 1) }, icon('arrow_downward', { fontSize:'18px' })),
+        h('button', { type:'button', class:'bb-inspector__delete', title:'Delete banner', 'aria-label':'Delete banner', disabled: card.banners.length <= 1 ? 'disabled' : false, onClick: () => cibRemoveBanner(i) }, icon('delete', { fontSize:'18px' }))) : null),
     gaps.length ? h('div', { class:'bb-gaps' }, ...gaps.map(g => h('p', { class:'bb-gap' }, g))) : null,
     kGroup('This banner is', null, cibKindField(card, i)),
     cibTabs(s, kind, tab, (b.products || []).length),
     ...body);
 }
 function cibDialog(s) {
-  if (!s.cib || s.componentTitle !== CATEGORY_IMAGES || s.ci_version !== '3') return null;
+  if (!s.cib || s.componentTitle !== CATEGORY_IMAGES || !ciIsBanner(s.ci_version)) return null;
   const i = s.cib.card;
   const card = s.ci_cards[i];
   if (!card) return null;
@@ -5796,26 +5944,25 @@ function ciBannerCard(s, card, i, removable) {
   const only = cibOnly(card);
   const devices = only ? [only] : CIB_DEVICES;
   const kind = cibKind(card.banner);
-  const empty = cibIsEmpty(card.banner);
-  const title = empty ? 'Banner' : CIB_KIND_NAME[kind] + (only ? ` · ${only} only` : '');
+  const all = cibBanners(card);
+  const empty = all.every(cibIsEmpty);
+  const title = empty ? 'Banner' : (all.length > 1 && CIB_DEVICES.some(d => cibWide(card, d)) ? `${all.length} banners · ${cibLayout(card).displayType === 'grid' ? 'Grid' : 'Carousel'}` : CIB_KIND_NAME[kind]) + (only ? ` · ${only} only` : '');
   return h('div', { class:'hero-slide ci-card' + (card.open ? ' open' : '') },
     h('div', { class:'hero-slide-head', onClick: () => cibSetCard(i, c => ({ open: !c.open })) },
       h('div', { class:'tb', style:{ width:'28px', height:'28px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', color:'rgba(0,0,0,0.54)' }},
         icon(card.open ? 'expand_less' : 'expand_more', { fontSize:'20px' })),
       h('div', { class:'hero-slide-name' }, 'Category image ' + (i + 1)),
       h('div', { style:{ marginLeft:'auto', fontSize:'13px', color:'var(--mui-palette-text-secondary)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }},
-        empty ? 'Not set up yet' : cibPlaceSummary(card)),
+        empty ? null : cibPlaceSummary(card)),
       removable ? h('div', { class:'tb', title:'Remove Category image #' + (i + 1), onClick: e => { e.stopPropagation(); setState(p => ({ ci_cards: p.ci_cards.filter((_, j) => j !== i) })); },
         style:{ width:'30px', height:'30px', display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'6px', cursor:'pointer', color:'rgba(0,0,0,0.45)' }},
         icon('close', { fontSize:'18px' })) : null),
     !card.open ? null : h('div', { class:'hero-slide-body' },
       h('div', { class:'billboard-summary' },
         h('div', { class:'billboard-summary__head' },
-          h('span', { class:'billboard-summary__title' }, title),
-          h('button', { type:'button', class:'billboard-summary__edit', onClick: () => cibOpen(i) }, empty ? 'Add banner' : 'Edit')),
-        empty
-          ? h('p', { class:'billboard-summary__none' }, 'No banner yet.')
-          : h('div', { class:'cib-summary-views' + (devices.length > 1 ? ' split' : '') },
+          empty ? h('span', { class:'billboard-summary__none', style:{ margin:'0' }}, 'Nothing here yet. Click Edit to set up this category image.') : h('span', { class:'billboard-summary__title' }, title),
+          h('button', { type:'button', class:'billboard-summary__edit', onClick: () => cibOpen(i) }, 'Edit')),
+        empty ? null : h('div', { class:'cib-summary-views' + (devices.length > 1 ? ' split' : '') },
               ...devices.map(d => cibGridView(card, d, { small:true, label: kDevice(d) }))))));
 }
 function buildCategoryBannersTemplate(s) {
@@ -5823,7 +5970,7 @@ function buildCategoryBannersTemplate(s) {
   return h('div', { class:'hero-tab' },
     heroCard('Category Images', null,
       h('div', { style:{ fontSize:'13px', color:'var(--mui-palette-text-secondary)', marginTop:'calc(-1 * var(--mui-spacing-1))', marginBottom:'var(--mui-spacing-2)' }},
-        'Each category image is a banner placed in the product grid.'),
+        s.ci_version === '4' ? 'Each category image is one banner, or a grid or carousel of banners, placed in the product grid.' : 'Each category image is a banner placed in the product grid.'),
       h('div', { class:'hero-slides' }, ...s.ci_cards.map((card, i) => ciBannerCard(s, card, i, n > 1))),
       h('div', { style:{ marginTop:'var(--mui-spacing-2)', display:'flex', alignItems:'center' }},
         h('div', { class:'hero-btn ' + (n >= CI_MAX_CARDS ? 'is-disabled' : 'hero-btn-outline'),
@@ -5849,11 +5996,13 @@ const CMP_CI = [
     ['Shoppable image', 'One optional shoppable image per variant',
       ['same'], ['same'], ['moved', 'Any card: This banner is → Shoppable, then the Products tab']],
     ['Cards', 'Up to 8 category images, Add Card',
-      ['same'], ['same'], ['same']],
+      ['same'], ['same'], ['same'], ['changed', 'Up to 8 cards, and a card can hold several banners']],
+    ['Several banners in one card', null,
+      ['none'], ['none'], ['none'], ['new', 'Banners list in the editor: add, reorder and delete. Display settings → Show as Grid or Carousel']],
   ]],
   ['Placement in the product grid', [
     ['Product slots', '1 slot or 2 slots, one value for every screen',
-      ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Display settings → Product slots, per device. Desktop adds 2×2']],
+      ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Display settings → Product slots, per device. Desktop adds 2×2'], ['moved', 'Display settings → Size first: Slots or Full width, per device. Slots then shows Product slots; desktop adds 2×2']],
     ['Position', 'Shown for 1 slot, in the card header',
       ['same'], ['changed', 'Same field, plus a desktop position when the toggle is on'], ['changed', 'Display settings → Position, desktop only. Mobile is placed by Row']],
     ['Row', 'Shown for 2 slots, in the card header',
@@ -5862,6 +6011,8 @@ const CMP_CI = [
       ['same'], ['changed', 'Same field, plus a desktop alignment when the toggle is on'], ['moved', 'Display settings → Alignment, desktop only, for 2 slots and 2×2']],
     ['Show on devices', null,
       ['new', 'Show on: Desktop & mobile, Desktop only or Mobile only'], ['none'], ['new', 'Display settings → Show on devices']],
+    ['Grid or carousel', null,
+      ['none'], ['none'], ['none'], ['new', 'Only when Size is Full width: Show as Grid or Carousel, Columns or Slides per view, Peek, Gap, Arrows, Dots, Autoplay and Loop']],
     ['Different size per device', null,
       ['new', 'Two cards, one set to Desktop only and one to Mobile only'], ['new', 'Toggle: Use different slots on desktop'], ['new', 'Mobile and Desktop columns in one card']],
   ]],
@@ -5950,7 +6101,7 @@ function cmpDialog(s) {
   const prod = CMP_CI.reduce((n, [, rows]) => n + rows.filter(r => r[1]).length, 0);
   const v3 = st => CMP_CI.reduce((m, [, rows]) => m + rows.filter(r => r[1] && r[4][0] === st).length, 0);
   const kept = v3('same') + v3('moved'), changed = v3('changed'), dropped = prod - kept - changed;
-  const tabs = [['ci', 'Category Images: production vs V1, V2, V3'], ['bb', 'Banner component vs banner in a category image']];
+  const tabs = [['ci', 'Category Images: production vs V1, V2, V3, V4'], ['bb', 'Banner component vs banner in a category image']];
   return h('div', { class:'cmp-dialog', role:'dialog', 'aria-label':'Configuration comparison' },
     h('div', { class:'cmp-head' },
       h('button', { type:'button', class:'cmp-close', 'aria-label':'Close', onClick:close }, icon('close', { fontSize:'18px' })),
@@ -5968,10 +6119,10 @@ function cmpDialog(s) {
               h('label', { class:'cmp-pick' }, h('span', {}, 'Compare with'),
                 h('select', { 'aria-label':'Version to compare', onChange: e => setState({ cmp_ver: e.target.value }) },
                   ...CI_VERSIONS.map(([k, label]) => h('option', { value:k, selected: ver === k ? 'selected' : null }, `V${k} · ${label}`))))],
-              CMP_CI.map(([g, rows]) => [g, rows.map(r => [r[0], r[1], r[1 + Number(ver)]])]), true, 'Not in production') ]
+              CMP_CI.map(([g, rows]) => [g, rows.map(r => [r[0], r[1], r[1 + Number(ver)] || r[4]])]), true, 'Not in production') ]
         : [ h('p', { class:'cmp-intro' },
               h('b', {}, 'The banner content is the same editor. '),
-              'Display settings differ: the banner component lays out slides as a grid or carousel, and a category image is one tile placed in the product grid.'),
+              'Display settings differ: the banner component lays out slides as a grid or carousel, and a category image is one tile placed in the product grid. This table describes V3. In V4 a card whose Size is Full width can hold several banners and brings back Show as Grid or Carousel with its carousel settings.'),
             h('div', { class:'cmp-legend' }, ...['same', 'changed', 'new', 'na'].map(k => cmpChip(k))),
             cmpTable(CMP_BB_COLS, CMP_BB, true, 'Not in the banner component') ]));
 }
@@ -6001,7 +6152,7 @@ function ciVersionSwitcher(s) {
 }
 
 function buildCategoryImagesTemplate(s) {
-  if (s.ci_version === '3') return buildCategoryBannersTemplate(s);
+  if (ciIsBanner(s.ci_version)) return buildCategoryBannersTemplate(s);
   const n = s.ci_cards.length;
   return h('div', { class:'hero-tab' },
     heroCard('Template', null, heroRadios(s.ci_template, CI_TEMPLATES, v=>setState({ ci_template:v }))),
