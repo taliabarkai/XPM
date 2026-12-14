@@ -3222,6 +3222,17 @@
   .cib-strip__dots.block-end { bottom: 6px; } .cib-strip__dots.block-start { top: 6px; }
   .cib-strip__dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
   .cib-strip__dots i.on { background: #fff; }
+  /* tooltips in the editor's panel: the cards clipped them, and centring pushed them
+     past the panel's edge. Let them out of the card, open below, start at the icon. */
+  .cib-dialog .bb-inspector .setting-group__card { overflow: visible; }
+  .cib-dialog .bb-inspector .hero-tip::after { bottom: auto; top: calc(100% + 6px); left: -8px; transform: none; text-align: left; z-index: 60; }
+  .cib-dialog .bb-inspector .setting-group:has(.hero-tip:hover, .hero-tip:focus-visible) { position: relative; z-index: 2; }
+  .cib-dialog .bb-inspector .hero-tip:focus-visible::after { opacity: 1; }
+  /* Display settings: fields under a card title line up with the title, as the
+     device tables do, without the titled group's double indent */
+  .cib-dialog .bb-inspector[aria-label="Display settings"] .setting-group__header + .setting-group__body { padding-left: 16px; }
+  .cib-dialog .bb-inspector[aria-label="Display settings"] .setting-group__header + .setting-group__body > * { padding-left: 8px; }
+  .cib-follow-note { margin: 0; font-size: 12px; color: var(--mui-palette-text-secondary); }
   .cib-derived { display: inline-flex; flex-direction: column; gap: 1px; font-size: 13px; line-height: 1.25; }
   .cib-derived small { font-size: 11px; color: var(--mui-palette-text-secondary); }
   .cib-banner-tools { margin-left: auto; display: inline-flex; gap: 2px; }
@@ -4931,7 +4942,7 @@ function ciDemoCards(version) {
     // one standard New In banner: 2 slots on mobile, 1 on desktop
     const card = ciNewBanner(false);
     return [{ ...card,
-      mobile:{ ...ciNewPlace(), slots:'2', row:'4' }, desktop:{ ...ciNewPlace(), slots:'1', position:'9' },
+      split:true, mobile:{ ...ciNewPlace(), slots:'2', row:'4' }, desktop:{ ...ciNewPlace(), slots:'1', position:'9' },
       banner:{ ...card.banner, image:{ src:img('new-in-desktop'), alt:'New In', title:'' }, link:'/collections/new-in',
         liveText:{ ...cibDefaultLiveText(), position:'bottom-left', liveTextColor:'#ffffff', contentPaddingBlock:'spacing-sm', contentPaddingInline:'spacing-sm',
           content:[{ id:'l1', text:'New In', variant:'headline2' }], button:{ text:'Shop now', buttonVariant:'link', buttonIcon:'arrow' } } } }];
@@ -5172,7 +5183,7 @@ function cibNewBanner() {
     products:[], pinStyle:hsPinStyleDefaults() };
 }
 function ciNewBanner(multi = !!state && state.ci_version === '4') {
-  const card = { open:true, devices:'both', mobile:ciNewPlace(), desktop:ciNewPlace(), banner:cibNewBanner(), stash:{} };
+  const card = { open:true, devices:'both', split:false, mobile:ciNewPlace(), desktop:ciNewPlace(), banner:cibNewBanner(), stash:{} };
   // V4: a card holds a list of banners. `banner` stays the one being edited, so
   // every V3 write keeps working; cibBanners() reads the list with it in place.
   return multi ? { ...card, banners:[card.banner], cur:0, layout:cibLayoutDefaults() } : card;
@@ -5243,6 +5254,10 @@ function cibGaps(b) {
 // products come before it on both grids, so one 4-column row is two 2-column rows
 // (frontend-next: grid-row = banner_row * 2 - 1, and * 2 when aligned right).
 // A Mobile only card has no desktop placement, so it keeps its own mobile row.
+// Placement is one set of fields for both devices, as production has it, until
+// "Different placement on Desktop" is on; then Mobile and Desktop get a column each.
+// Cards saved before the toggle count as split when their sizes differ.
+const cibSplit = card => card.split != null ? !!card.split : card.mobile.slots !== card.desktop.slots;
 const cibMobileFollows = card => cibOnly(card) !== 'mobile';
 function cibMobileSpot(card) {
   const p = card.desktop, n = v => Math.max(1, parseInt(v, 10) || 1);
@@ -5612,12 +5627,6 @@ function cibPlaceForm(s, card, i) {
   const mb = d => d === 'mobile';
   const multi = cibMulti(card), shown = CIB_DEVICES.filter(d => !cibOnly(card) || cibOnly(card) === d);
   const rows = [
-    // V4: first choose whether the card sits in product slots or takes the whole row.
-    // Slots brings back the size it had; Full width is placed by row only.
-    multi ? { label:'Size', hint:'Slots: the card takes product slots in the grid. Full width: it takes the whole row, and can show several banners as a grid or carousel.',
-      cell: d => kChoice('Size', cibWide(card, d) ? 'full' : 'slots', CIB_SIZE, v => cibSetPlace(i, d, v === 'full'
-        ? { slots:'full', lastSlots: cibWide(card, d) ? card[d].lastSlots : card[d].slots, row: card[d].row || '1' }
-        : { slots: card[d].lastSlots || '1', ...((card[d].lastSlots || '1') === '1' && !mb(d) ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) } : null,
     { label:'Product slots', cell: d => cibWide(card, d) ? off('Product slots', '—') : kChoice('Product slots', cibSlotsOf(card[d], d), mb(d) ? CIB_SLOTS_MB : CIB_SLOTS, v => cibSetPlace(i, d, { slots:v,
       // a new size starts somewhere: row 1 or position 1 until it's set
       ...(v === '1' && !mb(d) ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) },
@@ -5647,9 +5656,42 @@ function cibPlaceForm(s, card, i) {
   });
   return [
     kGroup(null, null, kChoice('Show on devices', ciShownOn(card), CIB_SHOW_ON, v => cibSetCard(i, () => ({ devices:v })), { segmented:true })),
-    kGroup(null, null, kDeviceTable(card, rows, 'Placement in the product grid')),
+    // V4: one Size for both devices, chosen before the slots. Slots brings back the
+    // sizes the card had; Full width takes the whole row and is placed by row only.
+    multi ? kGroup(null, null, kChoice('Size', CIB_DEVICES.every(d => cibWide(card, d)) ? 'full' : 'slots', CIB_SIZE, v => cibSetCard(i, c =>
+      Object.fromEntries(CIB_DEVICES.map(d => [d, v === 'full'
+        ? { ...c[d], slots:'full', lastSlots: cibWide(c, d) ? c[d].lastSlots : c[d].slots, row: c[d].row || '1' }
+        : { ...c[d], slots: c[d].lastSlots || '1', ...((c[d].lastSlots || '1') === '1' && d !== 'mobile' ? { position: c[d].position || '1' } : { row: c[d].row || '1' }) }])
+          .concat(v === 'full' ? [] : [['split', (c.mobile.lastSlots || '1') !== (c.desktop.lastSlots || '1') ? true : c.split]]))),
+      { segmented:true, info:'Slots: the card takes product slots in the grid. Full width: it takes the whole row on mobile and desktop, and can show several banners as a grid or carousel.' })) : null,
+    cibPlaceGroup(card, i, rows, { posOpts, rowOpts }),
     ...(cibMulti(card) ? cibLayoutForm(card, i) : []),
-  ];
+  ].filter(Boolean);
+}
+// The placement card. One device, or Full width: the fields on their own. Both
+// devices in slots: one set of fields, and a toggle that opens the device columns.
+function cibPlaceGroup(card, i, rows, { posOpts, rowOpts }) {
+  const title = 'Placement in the product grid';
+  const only = cibOnly(card), full = CIB_DEVICES.every(d => cibWide(card, d));
+  if (only) return kGroup(title, null, kDeviceTable(card, rows));
+  const p = card.desktop;
+  const setBoth = patch => cibSetCard(i, c => ({ mobile:{ ...c.mobile, ...patch }, desktop:{ ...c.desktop, ...patch } }));
+  const follow = () => h('p', { class:'cib-follow-note' }, `Counted in desktop rows. On mobile this is row ${cibMobileSpot(card)[0]}, so the same products come before it.`);
+  if (full) return kGroup(title, null, kStep('Row', p.row || '', rowOpts, v => setBoth({ row:v })), follow());
+  const toggle = on => kToggle('Different placement on Desktop', on ? 'Mobile and Desktop each have their own size. Mobile follows Desktop’s position or row.' : 'Desktop uses the same placement as Mobile.', on,
+    v => cibSetCard(i, c => { if (v) return { split:true };
+      const slots = c.desktop.slots === '4' ? '2' : c.desktop.slots;   // 2×2 is desktop only
+      return { split:false, mobile:{ ...c.mobile, slots }, desktop:{ ...c.desktop, slots, ...(slots === '1' ? { position: c.desktop.position || '1' } : { row: c.desktop.row || '1' }) } }; }));
+  // the title sits on its own row above the device columns, so it never wraps beside them
+  if (cibSplit(card)) return kGroup(title, null, kDeviceTable(card, rows), toggle(true));
+  const slots = p.slots === '4' ? '2' : p.slots;
+  return kGroup(title, null,
+    kChoice('Product slots', slots, CIB_SLOTS_MB, v => setBoth({ slots:v, ...(v === '1' ? { position: p.position || '1' } : { row: p.row || '1' }) }), { segmented:true }),
+    slots === '1' ? kStep('Position', p.position || '', posOpts, v => setBoth({ position:v })) : null,
+    slots !== '1' ? kStep('Row', p.row || '', rowOpts, v => setBoth({ row:v })) : null,
+    slots !== '1' ? kChoice('Alignment', p.align, CIB_ALIGN, v => setBoth({ align:v }), { segmented:true, info:'Where the image sits in desktop’s 4-column row. On mobile, 2 slots already fill the row.' }) : null,
+    slots !== '1' ? follow() : null,
+    toggle(false));
 }
 // V4: the banner component's Show as / Grid or Carousel settings. They apply on
 // a device where the card is full width; elsewhere only the first banner shows.
@@ -6026,7 +6068,7 @@ const CMP_CI = [
   ]],
   ['Placement in the product grid', [
     ['Product slots', '1 slot or 2 slots, one value for every screen',
-      ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Display settings → Product slots, per device. Desktop adds 2×2'], ['moved', 'Display settings → Size first: Slots or Full width, per device. Slots then shows Product slots; desktop adds 2×2']],
+      ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Display settings → Product slots, per device. Desktop adds 2×2'], ['moved', 'Display settings → Size first: Slots or Full width, one choice for both devices. Slots then shows Product slots per device; desktop adds 2×2']],
     ['Position', 'Shown for 1 slot, in the card header',
       ['same'], ['changed', 'Same field, plus a desktop position when the toggle is on'], ['moved', 'Display settings → Position, in the Desktop column. Mobile follows it, as today']],
     ['Row', 'Shown for 2 slots, in the card header',
@@ -6038,7 +6080,7 @@ const CMP_CI = [
     ['Grid or carousel', null,
       ['none'], ['none'], ['none'], ['new', 'Only when Size is Full width: Show as Grid or Carousel, Columns or Slides per view, Peek, Gap, Arrows, Dots, Autoplay and Loop']],
     ['Different size per device', null,
-      ['new', 'Two cards, one set to Desktop only and one to Mobile only'], ['new', 'Toggle: Use different slots on desktop'], ['new', 'Mobile and Desktop columns in one card']],
+      ['new', 'Two cards, one set to Desktop only and one to Mobile only'], ['new', 'Toggle: Use different slots on desktop'], ['new', 'Toggle: Different placement on Desktop. On shows Mobile and Desktop columns in one card']],
   ]],
   ['Text', [
     ['Text', 'Rich text, required, 9 font sizes',
