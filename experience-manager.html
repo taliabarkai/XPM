@@ -4894,9 +4894,15 @@ const CI_SHOW_ON_TIP = 'Pick which screens this card appears on. To show a diffe
 // `*Desktop` fields to desktop. Off, a card behaves exactly as it does today.
 const CI_VERSIONS = [['1','Show on'], ['2','Slots per device'], ['3','Banner'], ['4','Banner + carousel']];
 const ciIsBanner = v => v === '3' || v === '4';
+// V4 is the chosen direction, so the version switcher is hidden and V4 is the
+// default. V1 to V3 are kept: open the page with ?versions in the URL to bring
+// the switcher back.
+// (Functions, not constants: the state is built before this line runs.)
+function ciShowVersions() { return /[?&]versions\b/.test(location.search); }
 function loadCiVersion() {
+  if (!ciShowVersions()) return '4';
   try { const v = localStorage.getItem('xpm-ci-version'); if (['1','2','3','4'].includes(v)) return v; } catch (e) {}
-  return '1';
+  return '4';
 }
 function setCiVersion(v) {
   try { localStorage.setItem('xpm-ci-version', v); } catch (e) {}
@@ -6197,6 +6203,7 @@ function cmpDialog(s) {
 // the two ways of handling desktop vs mobile. It sits in the empty foot of the
 // variants panel so it never covers the editor's footer.
 function ciVersionSwitcher(s) {
+  if (!ciShowVersions()) return null;
   const left = (s.secondaryCollapsed ? RAIL_W.collapsed : RAIL_W.expanded) + 28 + 16;
   return h('div', { style:{ position:'fixed', left:`${left}px`, bottom:'40px', zIndex:'50', maxWidth:'328px', display:'flex', flexDirection:'column', gap:'6px', padding:'8px 8px 6px', background:'#212121', borderRadius:'12px', boxShadow:'0 4px 16px rgba(0,0,0,0.25)' }},
     h('span', { style:{ padding:'0 6px', fontSize:'11px', letterSpacing:'.3px', color:'rgba(255,255,255,0.6)' }}, 'Prototype: desktop vs mobile'),
