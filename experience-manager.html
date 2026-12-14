@@ -3222,6 +3222,8 @@
   .cib-strip__dots.block-end { bottom: 6px; } .cib-strip__dots.block-start { top: 6px; }
   .cib-strip__dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
   .cib-strip__dots i.on { background: #fff; }
+  .cib-derived { display: inline-flex; flex-direction: column; gap: 1px; font-size: 13px; line-height: 1.25; }
+  .cib-derived small { font-size: 11px; color: var(--mui-palette-text-secondary); }
   .cib-banner-tools { margin-left: auto; display: inline-flex; gap: 2px; }
   .cib-stage-banner { display: flex; max-width: 100%; max-height: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
   .cib-pin-list { display: flex; flex-direction: column; gap: 6px; }
@@ -5237,8 +5239,19 @@ function cibGaps(b) {
 }
 
 // "Mobile: Row 4 · 2 slots → Desktop: Position 9", like the rail's display summary
-function cibPlaceText(p, device) {
-  if (device === 'mobile') return 'Row ' + (p.row || '–') + ' · ' + (p.slots === 'full' ? 'Full width' : cibSlotsOf(p, device) === '1' ? '1 slot' : '2 slots');
+// Production places a card once, in desktop terms, and mobile follows: the same
+// products come before it on both grids, so one 4-column row is two 2-column rows
+// (frontend-next: grid-row = banner_row * 2 - 1, and * 2 when aligned right).
+// A Mobile only card has no desktop placement, so it keeps its own mobile row.
+const cibMobileFollows = card => cibOnly(card) !== 'mobile';
+function cibMobileSpot(card) {
+  const p = card.desktop, n = v => Math.max(1, parseInt(v, 10) || 1);
+  const before = p.slots === '1' ? n(p.position) - 1
+    : (n(p.row) - 1) * CIB_GRID_COLS.desktop + (p.slots === 'full' ? 0 : p.align === 'right' ? 2 : p.align === 'center' ? 1 : 0);
+  return [Math.floor(before / 2) + 1, before % 2 + 1];
+}
+function cibPlaceText(p, device, card) {
+  if (device === 'mobile') return 'Row ' + (card && cibMobileFollows(card) ? cibMobileSpot(card)[0] : p.row || '–') + ' · ' + (p.slots === 'full' ? 'Full width' : cibSlotsOf(p, device) === '1' ? '1 slot' : '2 slots');
   if (p.slots === '1') return 'Position ' + (p.position || '–');
   if (p.slots === 'full') return 'Row ' + (p.row || '–') + ' · Full width';
   const size = p.slots === '4' ? '2×2' : '2 slots';
@@ -5246,7 +5259,7 @@ function cibPlaceText(p, device) {
 }
 function cibPlaceSummary(card) {
   return CIB_DEVICES.filter(d => !cibOnly(card) || cibOnly(card) === d)
-    .map(d => `${CIB_DEVICE_NAME[d]}: ${cibPlaceText(card[d], d)}`).join(' → ');
+    .map(d => `${CIB_DEVICE_NAME[d]}: ${cibPlaceText(card[d], d, card)}`).join(' → ');
 }
 
 // ── writes ───────────────────────────────────────────────────────────────────
@@ -5467,8 +5480,12 @@ function cibOverlayAlign(pos) {
     textAlign: { left:'left', center:'center', right:'right' }[hz] || 'center' };
 }
 // where the banner lands in the product grid: [rowStart, colStart, rowSpan, colSpan]
-function cibCells(p, device) {
+function cibCells(p, device, card) {
   const cols = CIB_GRID_COLS[device];
+  if (device === 'mobile' && card && cibMobileFollows(card)) {
+    const [r, c] = cibMobileSpot(card), one = cibSlotsOf(p, device) === '1';
+    return [r, one ? c : 1, 1, one ? 1 : 2];
+  }
   if (device === 'mobile') return [Math.max(1, parseInt(p.row, 10) || 1), 1, 1, cibSlotsOf(p, device) === '1' ? 1 : 2];
   if (p.slots === '1') {
     const n = Math.max(1, parseInt(p.position, 10) || 1) - 1;
@@ -5506,7 +5523,7 @@ function cibSlotRows(card, device) {
 }
 // a category page's product grid with the banner in its slots
 function cibGridView(card, device, opts = {}) {
-  const [r0, c, rs, cs] = cibCells(card[device], device);
+  const [r0, c, rs, cs] = cibCells(card[device], device, card);
   const cols = CIB_GRID_COLS[device];
   // the page summary shows the row before the banner, the banner and the row after
   const from = opts.small ? Math.max(1, r0 - 1) : 1;
@@ -5531,7 +5548,7 @@ function cibGridView(card, device, opts = {}) {
 // the banner alone, at the shape its slots give it on this device
 function cibSlideView(card, device) {
   const p = card[device];
-  const [, , rs, cs] = cibCells(p, device);
+  const [, , rs, cs] = cibCells(p, device, card);
   const cell = device === 'mobile' ? 150 : 170;
   // in a full-width card with several banners, one banner is a column of the grid or carousel
   const n = cibShownBanners(card, device).length;
@@ -5604,11 +5621,18 @@ function cibPlaceForm(s, card, i) {
     { label:'Product slots', cell: d => cibWide(card, d) ? off('Product slots', '—') : kChoice('Product slots', cibSlotsOf(card[d], d), mb(d) ? CIB_SLOTS_MB : CIB_SLOTS, v => cibSetPlace(i, d, { slots:v,
       // a new size starts somewhere: row 1 or position 1 until it's set
       ...(v === '1' && !mb(d) ? { position: card[d].position || '1' } : { row: card[d].row || '1' }) }), { segmented:true }) },
-    { label:'Position', hint:'Desktop only: the product position a 1-slot image takes in the grid.',
+    { label:'Position', hint:'The product position a 1-slot image takes on desktop. Mobile follows it: the same products come before the image.',
       cell: d => mb(d) ? none()
         : card[d].slots === '1' ? kStep('Position', card[d].position || '', posOpts, v => cibSetPlace(i, d, { position:v })) : off('Position', '—') },
-    { label:'Row', hint: cibMulti(card) ? 'The row the image starts on. On mobile every image is placed by row; on desktop, 2 slots, 2×2 and Full width are.' : 'The row the image starts on. On mobile every image is placed by row; on desktop, 2 slots and 2×2 are.',
-      cell: d => mb(d) || card[d].slots !== '1' ? kStep('Row', card[d].row || '', rowOpts, v => cibSetPlace(i, d, { row:v })) : off('Row', '—') },
+    // as production: one Row, counted in desktop rows; mobile's row is worked out from it
+    { label:'Row', hint: cibMobileFollows(card)
+        ? 'Set once, in desktop rows of 4 products. Mobile follows it: one desktop row is two mobile rows, so the same products come before the image on both.'
+        : 'Mobile only: the mobile row the image starts on.',
+      cell: d => mb(d)
+        ? (cibMobileFollows(card)
+            ? h('span', { class:'cib-derived' }, 'Row ' + cibMobileSpot(card)[0], h('small', {}, card.desktop.slots === '1' ? 'Follows desktop position' : 'Follows desktop row'))
+            : kStep('Row', card[d].row || '', rowOpts, v => cibSetPlace(i, d, { row:v })))
+        : card[d].slots !== '1' ? kStep('Row', card[d].row || '', rowOpts, v => cibSetPlace(i, d, { row:v })) : off('Row', '—') },
     { label:'Alignment', hint:'Desktop only: where a 2-slot or 2×2 image sits in the 4-column row. On mobile, 2 slots already fill the row.',
       cell: d => mb(d) ? none()
         : card[d].slots === '1' || card[d].slots === 'full' ? off('Alignment', '—')
@@ -6004,9 +6028,9 @@ const CMP_CI = [
     ['Product slots', '1 slot or 2 slots, one value for every screen',
       ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Display settings → Product slots, per device. Desktop adds 2×2'], ['moved', 'Display settings → Size first: Slots or Full width, per device. Slots then shows Product slots; desktop adds 2×2']],
     ['Position', 'Shown for 1 slot, in the card header',
-      ['same'], ['changed', 'Same field, plus a desktop position when the toggle is on'], ['changed', 'Display settings → Position, desktop only. Mobile is placed by Row']],
+      ['same'], ['changed', 'Same field, plus a desktop position when the toggle is on'], ['moved', 'Display settings → Position, in the Desktop column. Mobile follows it, as today']],
     ['Row', 'Shown for 2 slots, in the card header',
-      ['same'], ['changed', 'Same field, plus a desktop row when the toggle is on'], ['moved', 'Display settings → Row, per device']],
+      ['same'], ['changed', 'Same field, plus a desktop row when the toggle is on'], ['moved', 'Display settings → Row, set once in desktop rows. Mobile follows it, as today']],
     ['Alignment', 'Left, Center or Right, shown for 2 slots',
       ['same'], ['changed', 'Same field, plus a desktop alignment when the toggle is on'], ['moved', 'Display settings → Alignment, desktop only, for 2 slots and 2×2']],
     ['Show on devices', null,
