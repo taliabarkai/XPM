@@ -5454,7 +5454,7 @@ function cibRail(s, card, i) {
       h('button', { type:'button', class:'bb-rail__item', 'aria-current':String(ed.sel === 'place'), onClick: () => setCib({ sel:'place' }) },
         h('span', { class:'bb-rail__glyph bb-rail__glyph--display' }, '▦'),
         h('span', { class:'bb-rail__text' },
-          h('span', { class:'bb-rail__label' }, 'Grid placement'),
+          h('span', { class:'bb-rail__label' }, 'Display settings'),
           h('span', { class:'bb-rail__summary' }, cibPlaceSummary(card))),
         icon('edit', { fontSize:'15px', class:'bb-rail__edit' }))),
     h('div', { class:'bb-rail__section' },
@@ -5713,8 +5713,8 @@ function cibLinkTab(s, card, i, kind) {
 function cibInspector(s, card, i) {
   const ed = s.cib;
   if (ed.sel === 'place') {
-    return h('aside', { class:'bb-inspector', 'aria-label':'Grid placement' },
-      h('header', { class:'bb-inspector__head' }, h('span', { class:'bb-inspector__name' }, 'Grid placement')),
+    return h('aside', { class:'bb-inspector', 'aria-label':'Display settings' },
+      h('header', { class:'bb-inspector__head' }, h('span', { class:'bb-inspector__name' }, 'Display settings')),
       ...cibPlaceForm(s, card, i));
   }
   const b = card.banner;
@@ -5815,15 +5815,15 @@ const CMP_CI = [
   ]],
   ['Placement in the product grid', [
     ['Product slots', '1 slot or 2 slots, one value for every screen',
-      ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Grid placement → Product slots, per device. Desktop adds 2×2']],
+      ['same'], ['changed', 'Same field. A toggle adds a separate desktop value'], ['moved', 'Display settings → Product slots, per device. Desktop adds 2×2']],
     ['Position', 'Shown for 1 slot, in the card header',
-      ['same'], ['changed', 'Same field, plus a desktop position when the toggle is on'], ['changed', 'Grid placement → Position, desktop only. Mobile is placed by Row']],
+      ['same'], ['changed', 'Same field, plus a desktop position when the toggle is on'], ['changed', 'Display settings → Position, desktop only. Mobile is placed by Row']],
     ['Row', 'Shown for 2 slots, in the card header',
-      ['same'], ['changed', 'Same field, plus a desktop row when the toggle is on'], ['moved', 'Grid placement → Row, per device']],
+      ['same'], ['changed', 'Same field, plus a desktop row when the toggle is on'], ['moved', 'Display settings → Row, per device']],
     ['Alignment', 'Left, Center or Right, shown for 2 slots',
-      ['same'], ['changed', 'Same field, plus a desktop alignment when the toggle is on'], ['moved', 'Grid placement → Alignment, desktop only, for 2 slots and 2×2']],
+      ['same'], ['changed', 'Same field, plus a desktop alignment when the toggle is on'], ['moved', 'Display settings → Alignment, desktop only, for 2 slots and 2×2']],
     ['Show on devices', null,
-      ['new', 'Show on: Desktop & mobile, Desktop only or Mobile only'], ['none'], ['new', 'Grid placement → Show on devices']],
+      ['new', 'Show on: Desktop & mobile, Desktop only or Mobile only'], ['none'], ['new', 'Display settings → Show on devices']],
     ['Different size per device', null,
       ['new', 'Two cards, one set to Desktop only and one to Mobile only'], ['new', 'Toggle: Use different slots on desktop'], ['new', 'Mobile and Desktop columns in one card']],
   ]],
@@ -5859,7 +5859,7 @@ const CMP_BB = [
     ['Where it renders', 'Its own section on the page', ['changed', 'Inside the category page’s product grid']],
   ]],
   ['Display settings', [
-    ['Show on devices', 'Mobile & Desktop, Mobile only or Desktop only', ['same', 'Under Grid placement']],
+    ['Show on devices', 'Mobile & Desktop, Mobile only or Desktop only', ['same', 'Under Display settings too']],
     ['Show as', 'Grid or Carousel', ['na', 'Always a tile in the product grid, so no carousel']],
     ['Columns / Slides per view', 'Per device', ['changed', 'Replaced by Product slots: 1 slot, 2 slots, and 2×2 on desktop']],
     ['Gap', 'Per device', ['na', 'The product grid’s own gap applies']],
