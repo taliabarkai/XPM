@@ -3150,6 +3150,8 @@
   .cmp-table thead th { position: sticky; top: -16px; z-index: 1; background: #fff; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; border-bottom: 1px solid rgba(0,0,0,0.12); }
   .cmp-table thead th:first-child { width: 15%; border-top-left-radius: 10px; }
   .cmp-table thead th:last-child { border-top-right-radius: 10px; }
+  .cmp-pick { display: inline-flex; align-items: center; gap: 8px; }
+  .cmp-pick select { font: inherit; font-weight: 600; color: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.25); background: #fff; }
   .cmp-table thead th.cmp-lead { color: var(--mui-palette-primary-main); }
   .cmp-group th { text-align: left; padding: 8px 12px; background: #f2f2f5; font-size: 11.5px; font-weight: 600; color: rgba(0,0,0,0.6); border-bottom: 1px solid rgba(0,0,0,0.08); }
   .cmp-name { text-align: left; font-weight: 600; padding: 10px 12px; vertical-align: top; border-bottom: 1px solid rgba(0,0,0,0.08); }
@@ -5905,6 +5907,7 @@ function cmpCount(groups, col, status) {
 function cmpDialog(s) {
   if (!s.cmp_open || s.componentTitle !== CATEGORY_IMAGES) return null;
   const tab = s.cmp_open;
+  const ver = s.cmp_ver || '3';
   const close = () => setState({ cmp_open:null });
   const prod = CMP_CI.reduce((n, [, rows]) => n + rows.filter(r => r[1]).length, 0);
   const v3 = st => CMP_CI.reduce((m, [, rows]) => m + rows.filter(r => r[1] && r[4][0] === st).length, 0);
@@ -5923,7 +5926,11 @@ function cmpDialog(s) {
               `${kept} are the same or only moved into the banner editor, and ${changed} work differently. Production is the Category Images component on the develop branch.`),
             h('div', { class:'cmp-legend' }, ...['same', 'moved', 'changed', 'new', 'none'].map(k => cmpChip(k)),
               h('span', {}, 'Moved: same setting in a new place. Changed: works differently.')),
-            cmpTable(CMP_CI_COLS, CMP_CI, true, 'Not in production') ]
+            cmpTable(['Configuration', 'Production today',
+              h('label', { class:'cmp-pick' }, h('span', {}, 'Compare with'),
+                h('select', { 'aria-label':'Version to compare', onChange: e => setState({ cmp_ver: e.target.value }) },
+                  ...CI_VERSIONS.map(([k, label]) => h('option', { value:k, selected: ver === k ? 'selected' : null }, `V${k} · ${label}`))))],
+              CMP_CI.map(([g, rows]) => [g, rows.map(r => [r[0], r[1], r[1 + Number(ver)]])]), true, 'Not in production') ]
         : [ h('p', { class:'cmp-intro' },
               h('b', {}, 'The banner content is the same editor. '),
               'Display settings differ: the banner component lays out slides as a grid or carousel, and a category image is one tile placed in the product grid.'),
